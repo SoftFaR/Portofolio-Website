@@ -10,6 +10,8 @@
   const storageKey = 'softspace-page-transition';
   // The ambient morph and editorial reveal run together; navigation stays responsive.
   const EXIT_MS = 640;
+  const noCrossFade = document.createElement('style');
+  window.addEventListener('pageshow', () => noCrossFade.remove());
   const ENTER_MS = 760;
   let navigationTimer = 0;
 
@@ -95,6 +97,9 @@
     root.classList.remove('ss-transition-to-home', 'ss-transition-to-lab');
     root.classList.add('ss-transition-leaving', direction === 'to-lab' ? 'ss-transition-to-lab' : 'ss-transition-to-home');
     document.dispatchEvent(new Event('softspace:transition-start'));
+    // This animation replaces the browser's own cross-fade between pages.
+    noCrossFade.textContent = '@view-transition{navigation:none}';
+    document.head.append(noCrossFade);
     window.clearTimeout(navigationTimer);
     navigationTimer = window.setTimeout(() => window.location.assign(destination.href), EXIT_MS + 24);
   });

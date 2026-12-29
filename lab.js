@@ -1,4 +1,5 @@
-/* Lab workbench: Swarm (Canvas 2D), Sound Grid (Web Audio), Code Playground (sandboxed iframe). */
+/* Lab workbench: tabs, deep links, keyboard control and image export, plus the first three experiments:
+   Swarm (Canvas 2D), Sound Grid (Web Audio) and Code Playground (sandboxed iframe). */
 (() => {
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -83,17 +84,17 @@
         b.x = ((b.x % w) + w) % w;
         b.y = ((b.y % h) + h) % h;
       });
-      ctx.fillStyle = '#060C17';
+      ctx.fillStyle = '#0D201A';
       ctx.fillRect(0, 0, w, h);
     };
 
     const paint = (clear) => {
       if (!w || !h) return;
       if (clear) {
-        ctx.fillStyle = '#060C17';
+        ctx.fillStyle = '#0D201A';
         ctx.fillRect(0, 0, w, h);
       } else {
-        ctx.fillStyle = 'rgba(6,12,23,0.24)';
+        ctx.fillStyle = 'rgba(13,32,26,0.24)';
         ctx.fillRect(0, 0, w, h);
       }
       ctx.lineCap = 'round';
@@ -114,10 +115,10 @@
             hot = true;
           }
         }
-        ctx.globalAlpha = (0.22 + b.z * 0.5) + near * 0.24;
-        ctx.strokeStyle = hot ? 'rgba(64,216,230,1)' : 'rgba(143,163,196,1)';
-        ctx.lineWidth = 0.8 + b.z * 0.9 + rippleHeat * 0.5;
-        const length = Math.min(10, 3 + speed * 1.5);
+        ctx.globalAlpha = Math.min(1, 0.3 + b.z * 0.62 + near * 0.2);
+        ctx.strokeStyle = hot ? 'rgba(255,150,92,1)' : 'rgba(244,232,196,1)';
+        ctx.lineWidth = 1.1 + b.z * 1.6 + rippleHeat * 0.6;
+        const length = Math.min(14, 5 + speed * 1.8);
         const nx = b.vx / speed;
         const ny = b.vy / speed;
         ctx.beginPath();
@@ -126,7 +127,7 @@
         ctx.stroke();
         if (b.z > 0.84) {
           ctx.globalAlpha = 0.5 + near * 0.4;
-          ctx.fillStyle = hot ? 'rgba(64,216,230,1)' : 'rgba(195,210,236,1)';
+          ctx.fillStyle = hot ? 'rgba(255,150,92,1)' : 'rgba(255,250,232,1)';
           ctx.beginPath();
           ctx.arc(b.x, b.y, 0.9, 0, Math.PI * 2);
           ctx.fill();
@@ -139,7 +140,7 @@
         if (age < 0 || age > RIPPLE_LIFE) continue;
         const t = age / RIPPLE_LIFE;
         ctx.globalAlpha = (1 - t) * 0.45;
-        ctx.strokeStyle = 'rgba(64,216,230,1)';
+        ctx.strokeStyle = 'rgba(255,150,92,1)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(ripple.x, ripple.y, t * ripple.max, 0, Math.PI * 2);
@@ -148,13 +149,13 @@
 
       if (pointer) {
         ctx.globalAlpha = 0.5;
-        ctx.strokeStyle = 'rgba(91,140,255,1)';
+        ctx.strokeStyle = 'rgba(255,150,92,1)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(pointer.x, pointer.y, 20, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = 0.85;
-        ctx.fillStyle = 'rgba(91,140,255,1)';
+        ctx.fillStyle = 'rgba(255,150,92,1)';
         ctx.beginPath();
         ctx.arc(pointer.x, pointer.y, 1.8, 0, Math.PI * 2);
         ctx.fill();
@@ -609,7 +610,7 @@
     const noteEl = $('#pg-note');
     const START = {
       html: '<main class="card">\n  <p class="eyebrow">SoftSpace Lab</p>\n  <h1>Hello, Lab</h1>\n  <p>Edit the HTML and CSS. The preview updates as you type.</p>\n  <button type="button">A button</button>\n</main>',
-      css: ':root {\n  color-scheme: light;\n}\nbody {\n  margin: 0;\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  font-family: system-ui, sans-serif;\n  background: #f4f7fc;\n  color: #1e2738;\n}\n.card {\n  width: min(420px, calc(100% - 48px));\n  padding: 28px;\n  background: #fff;\n  border: 1px solid #dbe3f0;\n  border-radius: 16px;\n}\n.eyebrow {\n  margin: 0 0 8px;\n  font-size: 11px;\n  letter-spacing: .16em;\n  text-transform: uppercase;\n  color: #3566cc;\n}\nh1 { margin: 0 0 8px; font-size: 2rem; }\np { margin: 0 0 18px; color: #5f6b82; }\nbutton {\n  padding: 10px 16px;\n  font: inherit;\n  color: #fff;\n  background: #1e2738;\n  border: 0;\n  border-radius: 999px;\n  cursor: pointer;\n}'
+      css: ':root {\n  color-scheme: light;\n}\nbody {\n  margin: 0;\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  font-family: system-ui, sans-serif;\n  background: #f5f2ec;\n  color: #1e2738;\n}\n.card {\n  width: min(420px, calc(100% - 48px));\n  padding: 28px;\n  background: #fff;\n  border: 1px solid #ddd8cd;\n  border-radius: 16px;\n}\n.eyebrow {\n  margin: 0 0 8px;\n  font-size: 11px;\n  letter-spacing: .16em;\n  text-transform: uppercase;\n  color: #3566cc;\n}\nh1 { margin: 0 0 8px; font-size: 2rem; }\np { margin: 0 0 18px; color: #5f6b82; }\nbutton {\n  padding: 10px 16px;\n  font: inherit;\n  color: #fff;\n  background: #1e2738;\n  border: 0;\n  border-radius: 999px;\n  cursor: pointer;\n}'
     };
     let timer = 0;
     let rendered = false;
@@ -700,31 +701,18 @@
   if (!wb) return;
 
   const INFO = {
-    swarm: {
-      no: '01',
-      name: 'Swarm Simulation',
-      engine: 'Canvas 2D · Boids',
-      desc: 'Boids follow three rules — separation, alignment and cohesion. The pointer adds attraction; clicks send a ripple through the flock.'
-    },
-    sound: {
-      no: '02',
-      name: 'Sound Grid',
-      engine: 'Web Audio API · Sequencer',
-      desc: 'A four-note, eight-step sequencer built with oscillators. Nothing plays until you press Start or toggle a cell.'
-    },
-    playground: {
-      no: '03',
-      name: 'Code Playground',
-      engine: 'Sandboxed iframe · HTML + CSS',
-      desc: 'Write HTML and CSS and watch the sandboxed preview update. Scripts are disabled inside the frame.'
-    },
-    gravity: { no: '04', name: 'Gravity Playground', engine: 'Canvas 2D · Particle physics', desc: 'A particle field with movable attractors. Place up to five gravity wells, tune the gravitational strength and switch trails on or off to change how the field behaves.' },
-    generative: { no: '05', name: 'Generative Art', engine: 'Canvas 2D · Procedural composition', desc: 'Three generative systems — Flow, Orbit and Bloom — draw different families of luminous paths. Pointer movement bends the field; each new seed creates a different arrangement.' },
-    waves: { no: '06', name: 'Wave Interference', engine: 'Canvas 2D · Oscillation field', desc: 'Build an interference field by adding wave sources directly to the stage. Watch circular wavefronts overlap into bands of constructive and destructive interference.' },
-    terrain: { no: '07', name: 'Digital Terrain', engine: 'Canvas 2D · Procedural landscape', desc: 'A synthetic mountain range built from layered mathematical ridgelines, atmospheric depth, a moving sky and a distant sun. The pointer creates a subtle parallax shift.' },
-    typemotion: { no: '08', name: 'Type in Motion', engine: 'Canvas 2D · Kinetic typography', desc: 'Each letter responds independently to a pointer field. Cycle through four phrases and see how movement changes the weight, rhythm and personality of a word.' },
-    colorlab: { no: '09', name: 'Color Laboratory', engine: 'Canvas 2D · Color harmony', desc: 'Tune hue and saturation to generate a six-part color harmony. Select any swatch to read and copy its HEX value, or ask for a surprise palette.' },
-    visualizer: { no: '10', name: 'Sound Visualizer', engine: 'Web Audio API · Canvas 2D', desc: 'A radial frequency instrument with two visual modes. It runs on a synthetic signal by default, or connects to a quiet generated tone when you enable audio.' }
+    swarm: { no: '01', name: 'Swarm Simulation', engine: 'Canvas 2D, boids', desc: 'Each particle knows only its neighbours: keep a distance, match their direction, stay together. The flock appears from those three rules.', task: 'Click in the middle of a tight group and watch how long it takes to regroup.' },
+    sound: { no: '02', name: 'Sound Grid', engine: 'Web Audio API, sequencer', desc: 'A sequencer with four notes and eight steps. The notes belong to one pentatonic scale, so any pattern sounds agreeable.', task: 'Load Arp, then switch off every second step.' },
+    playground: { no: '03', name: 'Code Playground', engine: 'Sandboxed iframe, HTML and CSS', desc: 'Write HTML and CSS and see the result as you type. Scripts are switched off inside the preview.', task: 'Change the card radius to 0 and the background to a color you like.' },
+    gravity: { no: '04', name: 'Gravity Playground', engine: 'Canvas 2D, particle physics', desc: 'Falling particles pulled by up to five gravity wells. The pull weakens with distance, so close passes bend sharply.', task: 'Set gravity to 0 and place two wells to make particles orbit.' },
+    generative: { no: '05', name: 'Generative Art', engine: 'Canvas 2D, procedural drawing', desc: 'More than a hundred short paths follow the same rule from different starting points. One number, the seed, decides the whole picture.', task: 'Pick Bloom, find a seed you like, then save it as an image.' },
+    waves: { no: '06', name: 'Wave Interference', engine: 'Canvas 2D, per-pixel field', desc: 'Circular waves meet and either reinforce or cancel each other. The bright bands are places where they agree.', task: 'Clear the field, then add two sources close together.' },
+    terrain: { no: '07', name: 'Digital Terrain', engine: 'Canvas 2D, procedural landscape', desc: 'Four ridgelines, each a sum of three waves. Nearer layers move more than distant ones, which is enough to suggest depth.', task: 'Move slowly from left to right and compare the front and back ridges.' },
+    typemotion: { no: '08', name: 'Type in Motion', engine: 'Canvas 2D, variable font', desc: 'A variable font changes weight letter by letter. Characters close to the pointer grow heavier and push the word apart.', task: 'Type your own name, then sweep across it.' },
+    colorlab: { no: '09', name: 'Color Laboratory', engine: 'Canvas 2D, HSL harmony', desc: 'Six related colors from one hue: three neighbours and three from the opposite side of the wheel.', task: 'Find a palette that feels warm, then click a swatch to copy it.' },
+    visualizer: { no: '10', name: 'Sound Visualizer', engine: 'Web Audio API, Canvas 2D', desc: 'Draws the frequencies or the waveform of a sound: a small built-in synth, your microphone or an audio file of your own.', task: 'Choose Microphone and whistle. A clean tone lights up one narrow part of the ring.' },
+    cursor: { no: '11', name: 'Cursor Studies', engine: 'Canvas 2D, eased pointer input', desc: 'Three answers to one question: how should a cursor feel? As a ribbon, as a field that notices you, or as a brush.', task: 'Choose Ink and write a word. Slow strokes are heavy, fast strokes are thin.' },
+    typedrop: { no: '12', name: 'Type Drop', engine: 'Canvas 2D, rigid body physics', desc: 'Every letter is a solid box with its own weight. They fall, stack and tip over, and you can throw them.', task: 'Drop your name, grab a letter and throw it at the others.' }
   };
 
   const tabs = $$('.wb-tab');
@@ -751,24 +739,27 @@
   $$('.wb-panel').forEach((panel) => { panels[panel.dataset.panel] = panel; });
   $$('[data-controls]').forEach((group) => { controls[group.dataset.controls] = group; });
 
-  const extras = window.SoftSpaceLabExtras;
-  const controllers = {
-    swarm: initSwarm(setState),
-    sound: initSound(setState),
-    playground: initPlayground(setState),
-    gravity: extras ? extras.create('gravity', setState) : null,
-    generative: extras ? extras.create('generative', setState) : null,
-    waves: extras ? extras.create('waves', setState) : null,
-    terrain: extras ? extras.create('terrain', setState) : null,
-    typemotion: extras ? extras.create('typemotion', setState) : null,
-    colorlab: extras ? extras.create('colorlab', setState) : null,
-    visualizer: extras ? extras.create('visualizer', setState) : null
+  // An experiment is created the first time its tab opens, so the page loads only what is used.
+  const builtIn = { swarm: initSwarm, sound: initSound, playground: initPlayground };
+  const controllers = {};
+  const load = (key) => {
+    if (key in controllers) return controllers[key];
+    const studies = window.SoftSpaceLabStudies;
+    const extras = window.SoftSpaceLabExtras;
+    if (builtIn[key]) controllers[key] = builtIn[key](setState);
+    else if (studies && studies.has(key)) controllers[key] = studies.create(key, setState);
+    else controllers[key] = extras ? extras.create(key, setState) : null;
+    return controllers[key];
   };
 
   const nameEl = $('#wb-active-name');
   const noEl = $('#wb-active-no');
   const engineEl = $('#wb-engine');
   const descEl = $('#wb-desc');
+  const taskEl = $('#wb-task');
+  const saveBtn = $('#wb-save');
+  const keysEl = $('#wb-keys');
+  const canvasOf = (key) => panels[key] && panels[key].querySelector('canvas');
   const fullBtn = $('#wb-full');
   const wbMain = $('#wb-main');
   let current = null;
@@ -780,6 +771,14 @@
     if (noEl) noEl.textContent = info.no;
     if (engineEl) engineEl.textContent = info.engine;
     if (descEl) descEl.textContent = info.desc;
+    if (taskEl) taskEl.textContent = info.task;
+    if (saveBtn) saveBtn.hidden = !canvasOf(key);
+    if (keysEl) {
+      keysEl.hidden = !canvasOf(key);
+      keysEl.textContent = key === 'typedrop'
+        ? 'Keyboard: focus the stage and type to drop letters. Enter shakes them.'
+        : 'Keyboard: focus the stage, move with the arrow keys and press Enter to click.';
+    }
   };
 
   const switchTo = (key, animate = true, updateHash = true) => {
@@ -798,8 +797,13 @@
       tab.classList.toggle('is-active', selected);
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
-      if (selected && tab.scrollIntoView) {
-        try { tab.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (error) { /* ignore */ }
+      // Scroll the tab strip only. scrollIntoView would also move the page.
+      if (selected && tabStrip) {
+        const strip = tabStrip.getBoundingClientRect();
+        const box = tab.getBoundingClientRect();
+        tabStrip.scrollLeft += box.left + box.width / 2 - (strip.left + strip.width / 2);
+        if (box.top < strip.top) tabStrip.scrollTop -= strip.top - box.top;
+        else if (box.bottom > strip.bottom) tabStrip.scrollTop += box.bottom - strip.bottom;
       }
     });
 
@@ -817,6 +821,7 @@
     });
 
     setInfo(key);
+    wb.dataset.exp = key; // lab.css gives every experiment its own accent
 
     if (animate && oldPanel && oldPanel !== nextPanel && canAnimate()) {
       if (gsap) {
@@ -852,7 +857,7 @@
     }
 
     current = key;
-    if (controllers[key] && controllers[key].activate) controllers[key].activate();
+    if (load(key) && controllers[key].activate) controllers[key].activate();
     if (controllers[key] && controllers[key].state) setState(controllers[key].state());
 
     if (updateHash && location.hash !== '#' + key) {
@@ -902,15 +907,88 @@
     }
   }
 
-  const hashKey = location.hash.replace('#', '');
-  const initial = INFO[hashKey] ? hashKey : 'swarm';
-  switchTo(initial, false, false);
+  // ---------- Keyboard control for canvas stages ----------
+  // Arrow keys move a virtual pointer. The experiments receive the same events a mouse would send.
+  const cursors = {};
+  const STEP = 26;
+  const sendPointer = (canvas, type, point, button = 0) => {
+    const rect = canvas.getBoundingClientRect();
+    canvas.dispatchEvent(new PointerEvent(type, {
+      clientX: rect.left + point.x, clientY: rect.top + point.y,
+      button, buttons: type === 'pointerdown' ? 1 : 0, pointerType: 'mouse', bubbles: true
+    }));
+  };
+  Object.keys(panels).forEach((key) => {
+    const canvas = canvasOf(key);
+    if (!canvas || key === 'typedrop') return;
+    const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    panels[key].addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const point = cursors[key] || (cursors[key] = { x: width / 2, y: height / 2 });
+      const direction = directions[event.key];
+      if (direction) {
+        point.x = Math.min(width - 1, Math.max(1, point.x + direction[0] * STEP));
+        point.y = Math.min(height - 1, Math.max(1, point.y + direction[1] * STEP));
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        sendPointer(canvas, 'pointerdown', point);
+        sendPointer(canvas, 'pointerup', point);
+      } else if (key === 'gravity' && (event.key === 'Delete' || event.key === 'Backspace')) {
+        sendPointer(canvas, 'pointerdown', point, 2);
+      } else return;
+      event.preventDefault();
+      sendPointer(canvas, 'pointermove', point);
+    });
+    panels[key].addEventListener('blur', () => { if (cursors[key]) sendPointer(canvas, 'pointerleave', cursors[key]); });
+  });
+
+  // ---------- Save the current picture ----------
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      const canvas = canvasOf(current);
+      if (!canvas) return;
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `softspace-lab-${current}.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+        setState('Image saved');
+      }, 'image/png');
+    });
+  }
+
+  // Older links used #panel-gravity; both forms open the right experiment.
+  const keyFromHash = () => location.hash.replace(/^#(panel-)?/, '');
+  const linked = Boolean(INFO[keyFromHash()]);
+  if (linked && location.hash.startsWith('#panel-')) {
+    // Drop the prefix so the browser does not also jump to the panel element.
+    try { history.replaceState(null, '', '#' + keyFromHash()); } catch (error) { /* file:// can reject */ }
+  }
+  switchTo(linked ? keyFromHash() : 'swarm', false, false);
+  if (linked) requestAnimationFrame(() => wb.scrollIntoView({ block: 'start', behavior: 'instant' }));
   syncTabEdges();
   requestAnimationFrame(syncTabEdges);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTabEdges);
 
+  // ---------- Opening links and gallery ----------
+  document.querySelectorAll('.lab-open a[href^="#"], .lg-grid a').forEach((link) => {
+    const key = link.hash.slice(1);
+    if (!INFO[key]) return;
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      switchTo(key, false);
+      wb.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'instant' : 'smooth' });
+      // Keyboard visitors continue from the chosen experiment, not from the gallery.
+      tabs.find((tab) => tab.dataset.exp === key).focus({ preventScroll: true });
+    });
+  });
+
   addEventListener('hashchange', () => {
-    const key = location.hash.replace('#', '');
+    const key = keyFromHash();
     if (INFO[key]) switchTo(key, true, false);
   });
 })();

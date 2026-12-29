@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title-id="Lab — SoftSpace" data-desc-id="Lab SoftSpace: dua belas eksperimen interaktif tentang fisika, gambar generatif, tipografi, warna, kursor, dan suara di browser.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,8 +10,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SoftSpace">
 <meta property="og:title" content="Lab — SoftSpace">
-<meta property="og:description" content="Ten interactive experiments in motion, sound, visual systems and code.">
-<meta property="og:image" content="https://far7code.github.io/assets/images/og-image.png">
+<meta property="og:description" content="Twelve interactive experiments in physics, generative drawing, type, color, cursors and sound.">
+<meta property="og:image" content="https://softspace-portofolio.vercel.app/assets/images/og-lab.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SoftSpace Lab: twelve experiments you can play with, beside a flowing line drawing">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
@@ -19,9 +23,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300..700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lab.css">
 <script>
 (() => {
   const root = document.documentElement;
@@ -60,11 +65,11 @@
 <header class="nav nav-lab" id="nav">
   <div class="wrap nav-in">
     <a class="mark" href="index.html" aria-label="SoftSpace, back to the portfolio">
-      <img class="mark-img" src="assets/images/softspace-logo-web.png" alt="SoftSpace logo" width="56" height="56" decoding="async">
+      <img class="mark-img" src="assets/images/softspace-logo-168.webp" alt="" width="56" height="56" decoding="async">
       <span class="mark-text">Soft<span>Space</span></span>
     </a>
     <nav class="menu" id="menu" aria-label="Primary">
-      <a href="index.html#home">Home</a><a href="index.html#about">Studio</a><a href="index.html#skills">Capabilities</a><a href="index.html#services">Services</a><a href="index.html#projects">Work</a><a href="lab.html" aria-current="page">Lab</a><a href="index.html#contact">Contact</a>
+      <a href="index.html#projects">Work</a><a href="index.html#services">Services</a><a href="index.html#about">Studio</a><a href="index.html#founder">Founder</a><a href="lab.html" aria-current="page">Lab</a><a href="notes.html">Notes</a><a href="index.html#contact">Contact</a>
     </nav>
     <div class="nav-actions">
       <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language to Indonesian" title="Switch language to Indonesian" aria-pressed="false"><span class="lang-toggle-code" data-lang-label>ID</span><i class="fa-solid fa-language" aria-hidden="true"></i></button>
@@ -74,19 +79,42 @@
 </header>
 
 <main id="main">
-  <section class="lab-head" aria-labelledby="h-lab">
-    <div class="wrap">
+  <section class="lab-open" aria-labelledby="h-lab">
+    <canvas id="lab-open-canvas" role="img" aria-label="A flowing line drawing that bends towards the pointer"></canvas>
+    <div class="wrap lab-open-in">
       <a class="lab-back" href="index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Back to portfolio</a>
-      <p class="eyebrow eyebrow-inverse" data-reveal><span class="eb-index">06</span><span>SoftSpace Lab</span><span class="eb-rule" aria-hidden="true"></span></p>
       <h1 id="h-lab" data-reveal>Experiments in motion, sound &amp; code.</h1>
-      <p class="lead" data-reveal>A working playground for testing ideas through motion, physics, sound and visual systems. Shape the fields, add sources, move the type and tune the palette — every experiment runs directly in the browser.</p>
-      <ul class="lab-stats" data-reveal>
-        <li>10 experiments</li>
-        <li>Canvas 2D</li>
-        <li>Creative coding</li>
-        <li>Web Audio API</li>
-        <li>Sandboxed iframe</li>
-        <li>Pointer interactive</li>
+      <p class="lead" data-reveal>Move to bend the drawing. Click it to grow a new one.</p>
+      <div class="lab-open-actions" data-reveal>
+        <a class="btn lab-open-main" href="#gallery">See all twelve experiments</a>
+        <a class="lab-open-link" href="#generative">Open this one</a>
+      </div>
+      <div class="lab-open-tools">
+        <button type="button" id="lab-open-redraw">Draw again</button>
+        <button type="button" id="lab-open-toggle">Pause</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-gallery" id="gallery" aria-labelledby="h-gallery">
+    <div class="wrap">
+      <div class="lg-head">
+        <h2 id="h-gallery">Pick one and play.</h2>
+        <p>Twelve small instruments for testing ideas: physics, generative drawing, type, color, cursors and sound. They work with a mouse, touch or keyboard, and most can be saved as an image.</p>
+      </div>
+      <ul class="lg-grid">
+        <li class="lg-generative"><a href="#generative"><img src="assets/images/lab/generative.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Generative Art</span><span class="lg-cat">Generative</span></a></li>
+        <li class="lg-waves"><a href="#waves"><img src="assets/images/lab/waves.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Wave Interference</span><span class="lg-cat">Physics</span></a></li>
+        <li class="lg-typemotion"><a href="#typemotion"><img src="assets/images/lab/typemotion.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Type in Motion</span><span class="lg-cat">Typography</span></a></li>
+        <li class="lg-typedrop"><a href="#typedrop"><img src="assets/images/lab/typedrop.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Type Drop</span><span class="lg-cat">Typography and physics</span></a></li>
+        <li class="lg-terrain"><a href="#terrain"><img src="assets/images/lab/terrain.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Digital Terrain</span><span class="lg-cat">Generative</span></a></li>
+        <li class="lg-gravity"><a href="#gravity"><img src="assets/images/lab/gravity.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Gravity Playground</span><span class="lg-cat">Physics</span></a></li>
+        <li class="lg-swarm"><a href="#swarm"><img src="assets/images/lab/swarm.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Swarm Simulation</span><span class="lg-cat">Physics</span></a></li>
+        <li class="lg-colorlab"><a href="#colorlab"><img src="assets/images/lab/colorlab.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Color Laboratory</span><span class="lg-cat">Color</span></a></li>
+        <li class="lg-sound"><a href="#sound"><img src="assets/images/lab/sound.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Sound Grid</span><span class="lg-cat">Sound</span></a></li>
+        <li class="lg-visualizer"><a href="#visualizer"><img src="assets/images/lab/visualizer.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Sound Visualizer</span><span class="lg-cat">Sound</span></a></li>
+        <li class="lg-cursor"><a href="#cursor"><img src="assets/images/lab/cursor.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Cursor Studies</span><span class="lg-cat">Cursor</span></a></li>
+        <li class="lg-playground"><a href="#playground"><img src="assets/images/lab/playground.webp" width="960" height="600" alt="" loading="lazy" decoding="async"><span class="lg-name">Code Playground</span><span class="lg-cat">Code</span></a></li>
       </ul>
     </div>
   </section>
@@ -113,17 +141,20 @@
               <span class="wb-tab-body"><span class="wb-name">Code Playground</span><span class="wb-tech">HTML · CSS sandbox</span></span>
               <span class="wb-ind" aria-hidden="true"></span>
             </button>
-            <button class="wb-tab" id="tab-gravity" type="button" role="tab" aria-selected="false" aria-controls="panel-gravity" tabindex="-1" data-exp="gravity"><span class="wb-no">04</span><span class="wb-tab-body"><span class="wb-name">Gravity Playground</span><span class="wb-tech">Canvas · Physics</span></span><span class="wb-ind"></span></button>
-            <button class="wb-tab" id="tab-generative" type="button" role="tab" aria-selected="false" aria-controls="panel-generative" tabindex="-1" data-exp="generative"><span class="wb-no">05</span><span class="wb-tab-body"><span class="wb-name">Generative Art</span><span class="wb-tech">Procedural drawing</span></span><span class="wb-ind"></span></button>
-            <button class="wb-tab" id="tab-waves" type="button" role="tab" aria-selected="false" aria-controls="panel-waves" tabindex="-1" data-exp="waves"><span class="wb-no">06</span><span class="wb-tab-body"><span class="wb-name">Wave Interference</span><span class="wb-tech">Canvas · Oscillation</span></span><span class="wb-ind"></span></button>
-            <button class="wb-tab" id="tab-terrain" type="button" role="tab" aria-selected="false" aria-controls="panel-terrain" tabindex="-1" data-exp="terrain"><span class="wb-no">07</span><span class="wb-tab-body"><span class="wb-name">Digital Terrain</span><span class="wb-tech">Procedural landscape</span></span><span class="wb-ind"></span></button>
-            <button class="wb-tab" id="tab-typemotion" type="button" role="tab" aria-selected="false" aria-controls="panel-typemotion" tabindex="-1" data-exp="typemotion"><span class="wb-no">08</span><span class="wb-tab-body"><span class="wb-name">Type in Motion</span><span class="wb-tech">Canvas · Typography</span></span><span class="wb-ind"></span></button>
-            <button class="wb-tab" id="tab-colorlab" type="button" role="tab" aria-selected="false" aria-controls="panel-colorlab" tabindex="-1" data-exp="colorlab"><span class="wb-no">09</span><span class="wb-tab-body"><span class="wb-name">Color Laboratory</span><span class="wb-tech">Color systems</span></span><span class="wb-ind"></span></button>
-            <button class="wb-tab" id="tab-visualizer" type="button" role="tab" aria-selected="false" aria-controls="panel-visualizer" tabindex="-1" data-exp="visualizer"><span class="wb-no">10</span><span class="wb-tab-body"><span class="wb-name">Sound Visualizer</span><span class="wb-tech">Web Audio · Canvas</span></span><span class="wb-ind"></span></button>
+            <button class="wb-tab" id="tab-gravity" type="button" role="tab" aria-selected="false" aria-controls="panel-gravity" tabindex="-1" data-exp="gravity"><span class="wb-no" aria-hidden="true">04</span><span class="wb-tab-body"><span class="wb-name">Gravity Playground</span><span class="wb-tech">Canvas · Physics</span></span><span class="wb-ind" aria-hidden="true"></span></button>
+            <button class="wb-tab" id="tab-generative" type="button" role="tab" aria-selected="false" aria-controls="panel-generative" tabindex="-1" data-exp="generative"><span class="wb-no" aria-hidden="true">05</span><span class="wb-tab-body"><span class="wb-name">Generative Art</span><span class="wb-tech">Procedural drawing</span></span><span class="wb-ind" aria-hidden="true"></span></button>
+            <button class="wb-tab" id="tab-waves" type="button" role="tab" aria-selected="false" aria-controls="panel-waves" tabindex="-1" data-exp="waves"><span class="wb-no" aria-hidden="true">06</span><span class="wb-tab-body"><span class="wb-name">Wave Interference</span><span class="wb-tech">Canvas · Oscillation</span></span><span class="wb-ind" aria-hidden="true"></span></button>
+            <button class="wb-tab" id="tab-terrain" type="button" role="tab" aria-selected="false" aria-controls="panel-terrain" tabindex="-1" data-exp="terrain"><span class="wb-no" aria-hidden="true">07</span><span class="wb-tab-body"><span class="wb-name">Digital Terrain</span><span class="wb-tech">Procedural landscape</span></span><span class="wb-ind" aria-hidden="true"></span></button>
+            <button class="wb-tab" id="tab-typemotion" type="button" role="tab" aria-selected="false" aria-controls="panel-typemotion" tabindex="-1" data-exp="typemotion"><span class="wb-no" aria-hidden="true">08</span><span class="wb-tab-body"><span class="wb-name">Type in Motion</span><span class="wb-tech">Canvas · Typography</span></span><span class="wb-ind" aria-hidden="true"></span></button>
+            <button class="wb-tab" id="tab-colorlab" type="button" role="tab" aria-selected="false" aria-controls="panel-colorlab" tabindex="-1" data-exp="colorlab"><span class="wb-no" aria-hidden="true">09</span><span class="wb-tab-body"><span class="wb-name">Color Laboratory</span><span class="wb-tech">Color systems</span></span><span class="wb-ind" aria-hidden="true"></span></button>
+            <button class="wb-tab" id="tab-visualizer" type="button" role="tab" aria-selected="false" aria-controls="panel-visualizer" tabindex="-1" data-exp="visualizer"><span class="wb-no" aria-hidden="true">10</span><span class="wb-tab-body"><span class="wb-name">Sound Visualizer</span><span class="wb-tech">Web Audio · Canvas</span></span><span class="wb-ind" aria-hidden="true"></span></button>
+            <button class="wb-tab" id="tab-cursor" type="button" role="tab" aria-selected="false" aria-controls="panel-cursor" tabindex="-1" data-exp="cursor"><span class="wb-no" aria-hidden="true">11</span><span class="wb-tab-body"><span class="wb-name">Cursor Studies</span><span class="wb-tech">Canvas · Pointer</span></span><span class="wb-ind" aria-hidden="true"></span></button>
+            <button class="wb-tab" id="tab-typedrop" type="button" role="tab" aria-selected="false" aria-controls="panel-typedrop" tabindex="-1" data-exp="typedrop"><span class="wb-no" aria-hidden="true">12</span><span class="wb-tab-body"><span class="wb-name">Type Drop</span><span class="wb-tech">Type · Rigid bodies</span></span><span class="wb-ind" aria-hidden="true"></span></button>
           </div>
           </div>
           <div class="wb-rail-foot">
-            <p>Everything runs locally.<br>No network calls from the experiments.</p>
+            <a class="wb-to-gallery" href="#gallery">Back to the gallery</a>
+            <p>Everything runs in your browser. The experiments send nothing over the network.</p>
           </div>
         </div>
 
@@ -135,6 +166,9 @@
             </div>
             <div class="wb-top-actions">
               <span class="wb-status"><i aria-hidden="true"></i><span id="wb-status-text">Running</span></span>
+              <button class="icon-btn" id="wb-save" type="button" title="Save the current picture as a PNG">
+                <i class="fa-solid fa-download" aria-hidden="true"></i><span>Save image</span>
+              </button>
               <button class="icon-btn" id="wb-full" type="button" aria-pressed="false" title="Toggle fullscreen for the workbench">
                 <i class="fa-solid fa-expand" aria-hidden="true"></i><span>Fullscreen</span>
               </button>
@@ -176,13 +210,15 @@
                 </div>
               </div>
             </div>
-            <div class="wb-panel extra-panel" id="panel-gravity" role="tabpanel" aria-labelledby="tab-gravity" tabindex="0" data-panel="gravity" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-gravity" aria-label="Particles falling and responding to pointer forces" role="img"></canvas><span class="stage-hint">Move to pull · click to place a gravity well · right-click to remove</span><div class="stage-readout"><span>Physics / 2D</span><span id="readout-gravity">80 bodies</span></div></div>
-            <div class="wb-panel extra-panel" id="panel-generative" role="tabpanel" aria-labelledby="tab-generative" tabindex="0" data-panel="generative" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-generative" aria-label="Procedurally generated flowing line artwork" role="img"></canvas><span class="stage-hint">Move to bend the field · click to reseed the composition</span><div class="stage-readout"><span>Generative / 01</span><span id="readout-generative">Flow field</span></div></div>
-            <div class="wb-panel extra-panel" id="panel-waves" role="tabpanel" aria-labelledby="tab-waves" tabindex="0" data-panel="waves" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-waves" aria-label="Animated wave interference patterns" role="img"></canvas><span class="stage-hint">Click anywhere to add a wave source · clear to start over</span><div class="stage-readout"><span>Wave system</span><span id="readout-waves">Live interference</span></div></div>
-            <div class="wb-panel extra-panel" id="panel-terrain" role="tabpanel" aria-labelledby="tab-terrain" tabindex="0" data-panel="terrain" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-terrain" aria-label="Layered procedural digital terrain landscape" role="img"></canvas><span class="stage-hint">Move to shift the depth · click to regenerate the landscape</span><div class="stage-readout"><span>Terrain / 2D</span><span id="readout-terrain">4 layers</span></div></div>
-            <div class="wb-panel extra-panel" id="panel-typemotion" role="tabpanel" aria-labelledby="tab-typemotion" tabindex="0" data-panel="typemotion" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-typemotion" aria-label="Large responsive typography moving around the pointer" role="img"></canvas><span class="stage-hint">Move to displace the glyphs · click to change the phrase</span><div class="stage-readout"><span>Type / Motion</span><span id="readout-typemotion">Variable position</span></div></div>
-            <div class="wb-panel extra-panel" id="panel-colorlab" role="tabpanel" aria-labelledby="tab-colorlab" tabindex="0" data-panel="colorlab" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-colorlab" aria-label="Interactive color palette laboratory responding to pointer position" role="img"></canvas><span class="stage-hint">Move to tune the palette · click a swatch to copy its HEX</span><div class="stage-readout"><span>Color / HSL</span><span id="readout-colorlab">Hue 210°</span></div></div>
-            <div class="wb-panel extra-panel" id="panel-visualizer" role="tabpanel" aria-labelledby="tab-visualizer" tabindex="0" data-panel="visualizer" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-visualizer" aria-label="Animated sound waveform visualizer, with optional generated tone" role="img"></canvas><span class="stage-hint">Switch visual modes · start audio to connect a live signal</span><div class="stage-readout"><span>Web Audio</span><span id="readout-visualizer">Audio off</span></div></div>
+            <div class="wb-panel extra-panel" id="panel-gravity" role="tabpanel" aria-labelledby="tab-gravity" tabindex="0" data-panel="gravity" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-gravity" aria-label="Particles falling and responding to pointer forces" role="img"></canvas><span class="stage-hint">Move to pull · click to place a gravity well · right-click to remove</span><div class="stage-readout"><span id="readout-gravity">80 bodies</span></div></div>
+            <div class="wb-panel extra-panel" id="panel-generative" role="tabpanel" aria-labelledby="tab-generative" tabindex="0" data-panel="generative" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-generative" aria-label="Procedurally generated flowing line artwork" role="img"></canvas><span class="stage-hint">Move to bend the field · click to reseed the composition</span><div class="stage-readout"><span id="readout-generative">Flow field</span></div></div>
+            <div class="wb-panel extra-panel" id="panel-waves" role="tabpanel" aria-labelledby="tab-waves" tabindex="0" data-panel="waves" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-waves" aria-label="Animated wave interference patterns" role="img"></canvas><span class="stage-hint">Click anywhere to add a wave source · clear to start over</span><div class="stage-readout"><span id="readout-waves">Live interference</span></div></div>
+            <div class="wb-panel extra-panel" id="panel-terrain" role="tabpanel" aria-labelledby="tab-terrain" tabindex="0" data-panel="terrain" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-terrain" aria-label="Layered procedural digital terrain landscape" role="img"></canvas><span class="stage-hint">Move to shift the depth · click to regenerate the landscape</span><div class="stage-readout"><span id="readout-terrain">4 layers</span></div></div>
+            <div class="wb-panel extra-panel" id="panel-typemotion" role="tabpanel" aria-labelledby="tab-typemotion" tabindex="0" data-panel="typemotion" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-typemotion" aria-label="Large responsive typography moving around the pointer" role="img"></canvas><span class="stage-hint">Move to push the letters · click to change the phrase</span><div class="stage-readout"><span id="readout-typemotion">Variable position</span></div></div>
+            <div class="wb-panel extra-panel" id="panel-colorlab" role="tabpanel" aria-labelledby="tab-colorlab" tabindex="0" data-panel="colorlab" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-colorlab" aria-label="Interactive color palette laboratory responding to pointer position" role="img"></canvas><span class="stage-hint">Move to tune the palette · click a swatch to copy its HEX</span><div class="stage-readout"><span id="readout-colorlab">Hue 210°</span></div></div>
+            <div class="wb-panel extra-panel" id="panel-visualizer" role="tabpanel" aria-labelledby="tab-visualizer" tabindex="0" data-panel="visualizer" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-visualizer" aria-label="Animated sound waveform visualizer, with optional generated tone" role="img"></canvas><span class="stage-hint">Click to switch the drawing · start a source to see real sound</span><div class="stage-readout"><span id="readout-visualizer">Audio off</span></div></div>
+            <div class="wb-panel extra-panel" id="panel-cursor" role="tabpanel" aria-labelledby="tab-cursor" tabindex="0" data-panel="cursor" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-cursor" aria-label="Three cursor studies: a ribbon, a field of needles and an ink brush that follow the pointer" role="img"></canvas><span class="stage-hint">Move to lead · click for a reaction</span><div class="stage-readout"><span id="readout-cursor">9 strands</span></div></div>
+            <div class="wb-panel extra-panel" id="panel-typedrop" role="tabpanel" aria-labelledby="tab-typedrop" tabindex="0" data-panel="typedrop" aria-hidden="true" inert><canvas class="extra-canvas" id="canvas-typedrop" aria-label="Letters falling and stacking as solid objects. Drag a letter to throw it." role="img"></canvas><span class="stage-hint">Drag a letter to throw it · type to add more</span><div class="stage-readout"><span id="readout-typedrop">0 letters</span></div></div>
           </div>
 
           <div class="wb-console">
@@ -201,7 +237,6 @@
                 <button class="lab-btn primary" id="sw-play" type="button"><i class="fa-solid fa-pause" aria-hidden="true"></i><span>Pause</span></button>
                 <button class="lab-btn" id="sw-reset" type="button"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset</button>
               </div>
-              <p class="ctrl-note">Boids follow separation, alignment and cohesion. The pointer adds a fourth force; clicks ripple through the flock.</p>
             </div>
 
             <div class="wb-controls" data-controls="sound" id="controls-sound">
@@ -240,25 +275,46 @@
             <div class="wb-controls" data-controls="gravity">
               <div class="ctrl-row"><button class="lab-btn primary" id="gravity-toggle" type="button">Pause</button><button class="lab-btn" id="gravity-reset" type="button"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset field</button><button class="lab-btn" id="gravity-trails" type="button">Trails: On</button></div>
               <div class="ctrl-row"><label class="ctrl-field" for="gravity-force">Gravity <input id="gravity-force" type="range" min="0" max="100" value="42"><output class="ctrl-value" id="gravity-force-o" for="gravity-force">42%</output></label></div>
-              <p class="ctrl-note">A live particle field with movable attractors. Click to place up to five gravity wells; right-click to remove the most recent. Adjust gravity and toggle trails to change the motion.</p>
             </div>
             <div class="wb-controls" data-controls="generative">
               <div class="ctrl-row"><button class="lab-btn primary" id="generative-toggle" type="button">Pause</button><button class="lab-btn" id="generative-reset" type="button"><i class="fa-solid fa-shuffle" aria-hidden="true"></i>New seed</button><span class="ctrl-field">Mode</span><div class="preset-group" role="group" aria-label="Generative art mode"><button class="lab-btn is-active" type="button" data-generative-mode="flow" aria-pressed="true">Flow</button><button class="lab-btn" type="button" data-generative-mode="orbit" aria-pressed="false">Orbit</button><button class="lab-btn" type="button" data-generative-mode="bloom" aria-pressed="false">Bloom</button></div></div>
-              <p class="ctrl-note">Switch between three procedural compositions. The pointer bends the field; a click creates a new seed.</p>
             </div>
             <div class="wb-controls" data-controls="waves">
               <div class="ctrl-row"><button class="lab-btn primary" id="waves-toggle" type="button">Pause</button><button class="lab-btn" id="waves-reset" type="button"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Restore sources</button><button class="lab-btn" id="waves-clear" type="button"><i class="fa-solid fa-eraser" aria-hidden="true"></i>Clear sources</button></div>
-              <p class="ctrl-note">Each click adds a new point source. Overlapping circular waves create bright and dark interference bands; clear the field to compose your own system.</p>
             </div>
-            <div class="wb-controls" data-controls="terrain"><div class="ctrl-row"><button class="lab-btn primary" id="terrain-toggle" type="button">Pause</button><button class="lab-btn" id="terrain-reset" type="button"><i class="fa-solid fa-shuffle" aria-hidden="true"></i>Regenerate terrain</button></div><p class="ctrl-note">A layered synthetic landscape with a moving sky, atmospheric sun and four depth planes. Pointer movement shifts the ridgelines at different rates.</p></div>
-            <div class="wb-controls" data-controls="typemotion"><div class="ctrl-row"><button class="lab-btn primary" id="typemotion-toggle" type="button">Pause</button><button class="lab-btn" id="typemotion-reset" type="button"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset type</button><button class="lab-btn" id="typemotion-next" type="button"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>Next phrase</button></div><p class="ctrl-note">Each glyph responds independently to a nearby pointer field. Click the stage or cycle through four phrases to change the composition.</p></div>
-            <div class="wb-controls" data-controls="colorlab"><div class="ctrl-row"><button class="lab-btn primary" id="colorlab-toggle" type="button">Pause</button><button class="lab-btn" id="colorlab-reset" type="button"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset palette</button><button class="lab-btn" id="colorlab-random" type="button"><i class="fa-solid fa-shuffle" aria-hidden="true"></i>Surprise me</button><button class="lab-btn" id="colorlab-copy" type="button"><i class="fa-regular fa-copy" aria-hidden="true"></i>Copy selected HEX</button></div><p class="ctrl-note">Move horizontally to tune hue and vertically to tune saturation. Select any swatch to copy its HEX value.</p></div>
-            <div class="wb-controls" data-controls="visualizer"><div class="ctrl-row"><button class="lab-btn primary" id="visualizer-toggle" type="button">Pause</button><button class="lab-btn" id="visualizer-mode" type="button">Mode: Radial</button><button class="lab-btn" id="visualizer-audio" type="button"><i class="fa-solid fa-volume-high" aria-hidden="true"></i>Start audio</button><button class="lab-btn" id="visualizer-reset" type="button"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset</button></div><p class="ctrl-note" id="visualizer-note" role="status">Audio is off. The synthetic signal is always visible; start audio to connect a generated tone and tune it with pointer movement.</p></div>
+            <div class="wb-controls" data-controls="terrain"><div class="ctrl-row"><button class="lab-btn primary" id="terrain-toggle" type="button">Pause</button><button class="lab-btn" id="terrain-reset" type="button"><i class="fa-solid fa-shuffle" aria-hidden="true"></i>Regenerate terrain</button></div></div>
+            <div class="wb-controls" data-controls="typemotion"><div class="ctrl-row"><button class="lab-btn primary" id="typemotion-toggle" type="button">Pause</button><button class="lab-btn" id="typemotion-reset" type="button"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset type</button><button class="lab-btn" id="typemotion-next" type="button"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>Next phrase</button></div><div class="ctrl-row"><label class="ctrl-field ctrl-text" for="typemotion-text">Your words <input id="typemotion-text" type="text" maxlength="18" autocomplete="off" placeholder="Up to 18 characters"></label></div></div>
+            <div class="wb-controls" data-controls="colorlab"><div class="ctrl-row"><button class="lab-btn" id="colorlab-reset" type="button"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset palette</button><button class="lab-btn" id="colorlab-random" type="button"><i class="fa-solid fa-shuffle" aria-hidden="true"></i>Surprise me</button><button class="lab-btn" id="colorlab-copy" type="button"><i class="fa-regular fa-copy" aria-hidden="true"></i>Copy selected HEX</button></div></div>
+            <div class="wb-controls" data-controls="visualizer">
+              <div class="ctrl-row">
+                <span class="ctrl-field">Source</span>
+                <div class="preset-group" role="group" aria-label="Sound source">
+                  <button class="lab-btn is-active" type="button" data-audio-source="synth" aria-pressed="true">Built-in synth</button>
+                  <button class="lab-btn" type="button" data-audio-source="mic" aria-pressed="false">Microphone</button>
+                  <button class="lab-btn" type="button" data-audio-source="file" aria-pressed="false">Audio file</button>
+                </div>
+                <input class="sr" id="visualizer-file" type="file" accept="audio/*" tabindex="-1" aria-label="Choose an audio file">
+              </div>
+              <div class="ctrl-row"><button class="lab-btn primary" id="visualizer-audio" type="button"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Start audio</span></button><button class="lab-btn" id="visualizer-toggle" type="button">Pause</button><button class="lab-btn" id="visualizer-mode" type="button">Mode: Radial</button><button class="lab-btn" id="visualizer-reset" type="button"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset</button></div>
+              <p class="ctrl-note" id="visualizer-note" role="status">Audio is off. The drawing uses a synthetic signal until you start a source.</p>
+            </div>
+            <div class="wb-controls" data-controls="cursor">
+              <div class="ctrl-row"><button class="lab-btn primary" id="cursor-toggle" type="button">Pause</button><button class="lab-btn" id="cursor-reset" type="button"><i class="fa-solid fa-eraser" aria-hidden="true"></i>Clear</button><span class="ctrl-field">Study</span><div class="preset-group" role="group" aria-label="Cursor study"><button class="lab-btn is-active" type="button" data-cursor-mode="ribbon" aria-pressed="true">Ribbon</button><button class="lab-btn" type="button" data-cursor-mode="compass" aria-pressed="false">Compass</button><button class="lab-btn" type="button" data-cursor-mode="ink" aria-pressed="false">Ink</button></div></div>
+              <div class="ctrl-row"><label class="ctrl-field" for="cursor-soft">Softness <input id="cursor-soft" type="range" min="0" max="100" value="55"><output class="ctrl-value" id="cursor-soft-o" for="cursor-soft">55%</output></label></div>
+            </div>
+            <div class="wb-controls" data-controls="typedrop">
+              <form class="ctrl-row" id="typedrop-form"><label class="ctrl-field ctrl-text" for="typedrop-text">Letters <input id="typedrop-text" type="text" maxlength="24" autocomplete="off" placeholder="Type a word"></label><button class="lab-btn primary" type="submit">Drop</button></form>
+              <div class="ctrl-row"><button class="lab-btn" id="typedrop-toggle" type="button">Pause</button><button class="lab-btn" id="typedrop-shake" type="button">Shake</button><button class="lab-btn" id="typedrop-clear" type="button"><i class="fa-solid fa-eraser" aria-hidden="true"></i>Clear</button><label class="ctrl-field" for="typedrop-gravity">Gravity <input id="typedrop-gravity" type="range" min="0" max="100" value="60"><output class="ctrl-value" id="typedrop-gravity-o" for="typedrop-gravity">60%</output></label></div>
+            </div>
 
             <div class="wb-info">
-              <p id="wb-desc">Boids follow three rules — separation, alignment and cohesion. The pointer adds attraction; clicks send a ripple through the flock.</p>
+              <div>
+                <p id="wb-desc">Each particle knows only its neighbours: keep a distance, match their direction, stay together. The flock appears from those three rules.</p>
+                <p class="wb-try"><strong>Try this:</strong> <span id="wb-task">Click in the middle of a tight group and watch how long it takes to regroup.</span></p>
+                <p class="wb-keys" id="wb-keys">Keyboard: focus the stage, move with the arrow keys and press Enter to click.</p>
+              </div>
               <dl class="wb-meta">
-                <div><dt>Engine</dt><dd id="wb-engine">Canvas 2D · Boids</dd></div>
+                <div><dt>Technology</dt><dd id="wb-engine">Canvas 2D, boids</dd></div>
                 <div><dt>State</dt><dd id="wb-state">Running</dd></div>
               </dl>
             </div>
@@ -270,8 +326,8 @@
 
   <section class="lab-foot" aria-label="Lab notes">
     <div class="wrap lab-foot-in">
-      <span>SoftSpace Lab · 2026</span>
-      <span>Vanilla JavaScript · Canvas 2D · Web Audio API · GSAP</span>
+      <span>Written in plain JavaScript with Canvas 2D and the Web Audio API.</span>
+      <a href="notes/interference-at-one-sixteenth.html">Read how the wave field stays fast</a>
       <a href="index.html#contact">Suggest an experiment<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     </div>
   </section>
@@ -279,22 +335,27 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <span class="foot-brand"><img src="assets/images/softspace-logo-web.png" alt="" width="38" height="38" decoding="async">&copy; <span id="year"></span> SoftSpace</span>
-    <p class="foot-note">Independent digital studio by Muhamad Fadil · Creative coding playground</p>
+    <span class="foot-brand"><img src="assets/images/softspace-logo-168.webp" alt="" width="38" height="38" decoding="async">&copy; <span id="year"></span> SoftSpace</span>
+    <p class="foot-note">Independent digital studio by Muhamad Fadil</p>
     <span class="foot-links">
       <a href="https://github.com/s0ftspace-dev" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub</a>
       <a href="https://www.instagram.com/softspace.dev/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram" aria-hidden="true"></i>Instagram</a>
-      <a href="https://github.com/FaR7COde/far7code.github.io" target="_blank" rel="noopener noreferrer">Source</a>
+      <a data-channel="whatsapp" hidden>WhatsApp</a>
+      <a data-channel="email" hidden>Email</a>
+      <a href="https://github.com/SoftFaR/Portofolio-Website" target="_blank" rel="noopener noreferrer">Source</a>
     </span>
   </div>
 </footer>
 
+<script src="site-config.js"></script>
 <script src="i18n.js"></script>
 <script src="cursor.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="ambient.js"></script>
 <script src="lab-extras.js"></script>
+<script src="lab-studies.js"></script>
+<script src="lab-hero.js"></script>
 <script src="lab.js"></script>
 <script src="script.js"></script>
 <script src="page-transition.js"></script>

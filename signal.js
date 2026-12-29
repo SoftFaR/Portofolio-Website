@@ -112,7 +112,7 @@
 
       for (let k = 0; k < state.ripples.length; k++) {
         const ripple = state.ripples[k];
-        const age = now - ripple.start;
+        const age = Math.max(0, now - ripple.start); // a frame can start before the click it draws
         if (age < 0 || age > RIPPLE_LIFE) continue;
         const radius = (age / RIPPLE_LIFE) * ripple.max;
         const dx = n.bx - ripple.x;
@@ -134,7 +134,7 @@
       n.rp = 0;
       for (let k = 0; k < state.ripples.length; k++) {
         const ripple = state.ripples[k];
-        const age = now - ripple.start;
+        const age = Math.max(0, now - ripple.start); // a frame can start before the click it draws
         if (age < 0 || age > RIPPLE_LIFE) continue;
         const radius = (age / RIPPLE_LIFE) * ripple.max;
         const d = Math.hypot(n.x - ripple.x, n.y - ripple.y);
@@ -183,7 +183,7 @@
     ctx.lineWidth = 1;
     for (let i = state.ripples.length - 1; i >= 0; i--) {
       const ripple = state.ripples[i];
-      const age = now - ripple.start;
+      const age = Math.max(0, now - ripple.start); // a frame can start before the click it draws
       if (age < 0) continue;
       if (age > RIPPLE_LIFE) {
         state.ripples.splice(i, 1);

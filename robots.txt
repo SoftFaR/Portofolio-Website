@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://softspace-portofolio.vercel.app/sitemap.xml

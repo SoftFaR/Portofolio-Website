@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-title-id="Planner perjalanan tanpa server di belakangnya — Catatan Lapangan SoftSpace" data-desc-id="Bagaimana JelajahNusa membawa pengunjung dari rasa penasaran sampai rencana siap cetak, sambil tetap jujur soal batasannya.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{const l=localStorage.getItem("softspace-language");if(l==="id"||l==="en")document.documentElement.lang=l;sessionStorage.setItem("softspace-home-intro-seen","1")}catch(_){}</script>
+<title>A trip planner with no server behind it — SoftSpace Field Notes</title>
+<meta name="description" content="How JelajahNusa takes a visitor from curiosity to a printable plan, and stays honest about what it cannot do.">
+<meta name="theme-color" content="#F5F2EC">
+<link rel="canonical" href="https://softspace-portofolio.vercel.app/notes/planner-without-a-server.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SoftSpace">
+<meta property="og:title" content="A trip planner with no server behind it — SoftSpace Field Notes">
+<meta property="og:description" content="How JelajahNusa takes a visitor from curiosity to a printable plan, and stays honest about what it cannot do.">
+<meta property="og:url" content="https://softspace-portofolio.vercel.app/notes/planner-without-a-server.html">
+<meta property="og:image" content="https://softspace-portofolio.vercel.app/assets/images/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../studio.css">
+</head>
+<body class="page-note">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="mark" href="../index.html" aria-label="SoftSpace, back to the portfolio">
+      <img class="mark-img" src="../assets/images/softspace-logo-168.webp" alt="" width="56" height="56" decoding="async">
+      <span class="mark-text">Soft<span>Space</span></span>
+    </a>
+    <nav class="menu" id="menu" aria-label="Primary"><a href="../index.html#projects">Work</a><a href="../index.html#services">Services</a><a href="../index.html#about">Studio</a><a href="../index.html#founder">Founder</a><a href="../lab.html">Lab</a><a href="../notes.html" class="active">Notes</a><a href="../index.html#contact">Contact</a></nav>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" type="button" aria-label="Ganti bahasa ke Bahasa Indonesia"><span class="lang-toggle-code" data-lang-label>ID</span></button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<article class="wrap note">
+  <header class="note-head">
+    <a class="back-link" href="../notes.html"><span data-lang="en">All field notes</span><span data-lang="id" lang="id">Semua catatan</span></a>
+    <h1><span data-lang="en">A trip planner with no server behind it</span><span data-lang="id" lang="id">Planner perjalanan tanpa server di belakangnya</span></h1>
+    <p class="note-summary" data-lang="en">How JelajahNusa takes a visitor from curiosity to a printable plan, and stays honest about what it cannot do.</p><p class="note-summary" data-lang="id" lang="id">Bagaimana JelajahNusa membawa pengunjung dari rasa penasaran sampai rencana siap cetak, sambil tetap jujur soal batasannya.</p>
+    <p class="note-meta"><span data-lang="en">Behind the Build</span><span data-lang="id" lang="id">Di Balik Pembuatan</span><span><span data-lang="en">December 2026</span><span data-lang="id" lang="id">Desember 2026</span></span><span><span data-lang="en">3 minute read</span><span data-lang="id" lang="id">3 menit baca</span></span></p>
+  </header>
+  <div class="note-body">
+<p data-lang="en">JelajahNusa has no database, no booking engine and no email service. It is a set of static files. The trip planner still had to feel like it was going somewhere, because a form that ends in “thank you” teaches a visitor nothing about the trip they just described.</p><p data-lang="id" lang="id">JelajahNusa tidak punya database, mesin pemesanan, atau layanan email. Isinya hanya file statis. Meski begitu, planner perjalanannya tetap harus terasa menuju sesuatu, karena form yang berakhir dengan “terima kasih” tidak memberi tahu apa-apa tentang perjalanan yang baru saja dijelaskan pengunjung.</p>
+<h2><span data-lang="en">Three questions at a time</span><span data-lang="id" lang="id">Satu kelompok pertanyaan dalam satu waktu</span></h2>
+<p data-lang="en">The planner is one form split into three parts: where, when and how, then who. Only the current part is visible. Pressing continue checks that part alone, so an empty email field never interrupts somebody who is still choosing between Bromo and Raja Ampat.</p><p data-lang="id" lang="id">Planner ini adalah satu form yang dibagi tiga: ke mana, kapan dan bagaimana, lalu siapa. Hanya bagian yang aktif yang terlihat. Tombol lanjut hanya memeriksa bagian itu, jadi kolom email yang kosong tidak mengganggu orang yang masih memilih antara Bromo dan Raja Ampat.</p>
+<p data-lang="en">When a step opens, keyboard focus moves to its heading. Someone using a screen reader hears where they are, and someone using a keyboard does not have to tab through the page again.</p><p data-lang="id" lang="id">Saat sebuah langkah terbuka, fokus keyboard berpindah ke judulnya. Pengguna pembaca layar mendengar posisi mereka, dan pengguna keyboard tidak perlu menekan tab dari awal lagi.</p>
+<h2><span data-lang="en">The address bar as memory</span><span data-lang="id" lang="id">Address bar sebagai ingatan</span></h2>
+<p data-lang="en">Packages live on a different page. Choosing one opens the planner with a short parameter in the address, and the planner uses it to select both the package and its destination.</p><p data-lang="id" lang="id">Paket berada di halaman lain. Memilih salah satunya membuka planner dengan parameter pendek di alamat, dan planner memakainya untuk memilih paket sekaligus destinasinya.</p>
+<pre tabindex="0"><code>const packageFromUrl = new URLSearchParams(window.location.search).get('package');</code></pre>
+<p data-lang="en">It is one line, it survives a refresh, and it can be shared. No storage was needed.</p><p data-lang="id" lang="id">Hanya satu baris, tetap ada setelah halaman dimuat ulang, dan bisa dibagikan. Tidak perlu penyimpanan apa pun.</p>
+<h2><span data-lang="en">An ending worth printing</span><span data-lang="id" lang="id">Akhir yang layak dicetak</span></h2>
+<p data-lang="en">The last step builds an estimate: package price multiplied by travellers, with dates, style and notes. If the visitor picks a custom trip and leaves the budget open, the total reads “waiting for a quote”. Showing a zero or a guess would have been easier to code and worse to receive.</p><p data-lang="id" lang="id">Langkah terakhir menyusun estimasi: harga paket dikalikan jumlah peserta, lengkap dengan tanggal, gaya, dan catatan. Jika pengunjung memilih perjalanan custom dan membiarkan anggarannya terbuka, totalnya bertuliskan “menunggu penawaran”. Menampilkan nol atau tebakan memang lebih mudah dikodekan, tetapi lebih buruk untuk diterima.</p>
+<p data-lang="en">A line on the document says it is a simulation and not a bill. That sentence matters more than any animation on the site.</p><p data-lang="id" lang="id">Satu kalimat di dokumen itu menyatakan bahwa ini simulasi, bukan tagihan. Kalimat itu lebih penting daripada animasi mana pun di situs ini.</p>
+<h2><span data-lang="en">What it still gets wrong</span><span data-lang="id" lang="id">Yang masih kurang tepat</span></h2>
+<p data-lang="en">The home page plays four films that together weigh about 174 MB. They load one after another, but on a phone connection even the first is a lot to ask. The planner respects a visitor’s time. The hero does not yet.</p><p data-lang="id" lang="id">Beranda memutar empat film dengan total sekitar 174 MB. Semuanya dimuat bergantian, tetapi di koneksi ponsel satu film pertama saja sudah berat. Planner-nya menghargai waktu pengunjung. Hero-nya belum.</p>
+  <p class="note-related"><a href="../work/jelajahnusa.html"><span data-lang="en">Read the JelajahNusa case study</span><span data-lang="id" lang="id">Baca studi kasus JelajahNusa</span></a></p>
+  </div>
+</article>
+<aside class="note-next" aria-label="Next note"><div class="wrap"><a href="reasons-next-to-the-score.html"><span><span data-lang="en">Next note</span><span data-lang="id" lang="id">Catatan berikutnya</span></span><strong><span data-lang="en">Put the reasons next to the score</span><span data-lang="id" lang="id">Letakkan alasan di sebelah skor</span></strong></a></div></aside>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="foot-brand"><img src="../assets/images/softspace-logo-168.webp" alt="" width="38" height="38" loading="lazy" decoding="async">&copy; <span id="year">2026</span> SoftSpace</span>
+    <p class="foot-note">Independent digital studio by Muhamad Fadil</p>
+    <span class="foot-links">
+      <a href="https://github.com/s0ftspace-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.instagram.com/softspace.dev/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a data-channel="whatsapp" hidden>WhatsApp</a>
+      <a data-channel="email" hidden>Email</a>
+      <a href="https://github.com/SoftFaR/Portofolio-Website" target="_blank" rel="noopener noreferrer">Source</a>
+    </span>
+  </div>
+</footer>
+<script src="../site-config.js"></script>
+<script src="../i18n.js"></script>
+<script src="../cursor.js"></script>
+<script src="../script.js"></script>
+</body>
+</html>

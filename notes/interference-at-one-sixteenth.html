@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-title-id="Interferensi dengan seperenam belas piksel — Catatan Lapangan SoftSpace" data-desc-id="Eksperimen gelombang di Lab terlihat halus justru karena perhitungannya sedikit. Coba versi kecilnya di dalam catatan ini.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{const l=localStorage.getItem("softspace-language");if(l==="id"||l==="en")document.documentElement.lang=l;sessionStorage.setItem("softspace-home-intro-seen","1")}catch(_){}</script>
+<title>Interference at one sixteenth of the pixels — SoftSpace Field Notes</title>
+<meta name="description" content="The wave experiment in the Lab looks smooth because it calculates very little. Try a small version inside the note.">
+<meta name="theme-color" content="#F5F2EC">
+<link rel="canonical" href="https://softspace-portofolio.vercel.app/notes/interference-at-one-sixteenth.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SoftSpace">
+<meta property="og:title" content="Interference at one sixteenth of the pixels — SoftSpace Field Notes">
+<meta property="og:description" content="The wave experiment in the Lab looks smooth because it calculates very little. Try a small version inside the note.">
+<meta property="og:url" content="https://softspace-portofolio.vercel.app/notes/interference-at-one-sixteenth.html">
+<meta property="og:image" content="https://softspace-portofolio.vercel.app/assets/images/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../studio.css">
+</head>
+<body class="page-note">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="mark" href="../index.html" aria-label="SoftSpace, back to the portfolio">
+      <img class="mark-img" src="../assets/images/softspace-logo-168.webp" alt="" width="56" height="56" decoding="async">
+      <span class="mark-text">Soft<span>Space</span></span>
+    </a>
+    <nav class="menu" id="menu" aria-label="Primary"><a href="../index.html#projects">Work</a><a href="../index.html#services">Services</a><a href="../index.html#about">Studio</a><a href="../index.html#founder">Founder</a><a href="../lab.html">Lab</a><a href="../notes.html" class="active">Notes</a><a href="../index.html#contact">Contact</a></nav>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" type="button" aria-label="Ganti bahasa ke Bahasa Indonesia"><span class="lang-toggle-code" data-lang-label>ID</span></button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<article class="wrap note">
+  <header class="note-head">
+    <a class="back-link" href="../notes.html"><span data-lang="en">All field notes</span><span data-lang="id" lang="id">Semua catatan</span></a>
+    <h1><span data-lang="en">Interference at one sixteenth of the pixels</span><span data-lang="id" lang="id">Interferensi dengan seperenam belas piksel</span></h1>
+    <p class="note-summary" data-lang="en">The wave experiment in the Lab looks smooth because it calculates very little. Try a small version inside the note.</p><p class="note-summary" data-lang="id" lang="id">Eksperimen gelombang di Lab terlihat halus justru karena perhitungannya sedikit. Coba versi kecilnya di dalam catatan ini.</p>
+    <p class="note-meta"><span data-lang="en">Creative Coding</span><span data-lang="id" lang="id">Kode Kreatif</span><span><span data-lang="en">December 2026</span><span data-lang="id" lang="id">Desember 2026</span></span><span><span data-lang="en">3 minute read</span><span data-lang="id" lang="id">3 menit baca</span></span></p>
+  </header>
+  <div class="note-body">
+<p data-lang="en">Drop two stones into still water and the rings cross. Where two crests meet the water rises higher, and where a crest meets a trough it goes flat. Wave Interference draws that pattern for up to seven stones at once.</p><p data-lang="id" lang="id">Jatuhkan dua batu ke air tenang dan lingkarannya akan berpotongan. Saat dua puncak bertemu, air naik lebih tinggi; saat puncak bertemu lembah, permukaannya menjadi datar. Interferensi Gelombang menggambar pola itu untuk maksimal tujuh batu sekaligus.</p>
+<figure class="note-demo"><canvas id="note-waves" tabindex="0" role="button" aria-label="Interactive wave picture. Press Enter to drop a stone at a random place." data-label-id="Gambar gelombang interaktif. Tekan Enter untuk menjatuhkan batu di tempat acak."></canvas><figcaption><span data-lang="en">Click or tap to drop a stone. With a keyboard, focus the picture and press Enter.</span><span data-lang="id" lang="id">Klik atau ketuk untuk menjatuhkan batu. Dengan keyboard, fokus ke gambar lalu tekan Enter.</span></figcaption></figure>
+<h2><span data-lang="en">The whole idea in one line</span><span data-lang="id" lang="id">Seluruh idenya dalam satu baris</span></h2>
+<p data-lang="en">For each point, measure the distance to every source and add up their sine waves.</p><p data-lang="id" lang="id">Untuk setiap titik, ukur jaraknya ke setiap sumber lalu jumlahkan gelombang sinusnya.</p>
+<pre tabindex="0"><code>field += Math.sin(distance * 0.052 - time * 2.6 + source.phase);</code></pre>
+<p data-lang="en">The first part sets how close the rings are, the second makes them travel, and the third lets each stone fall at its own moment. Divide by the number of sources and the result always lands between minus one and one, ready to become a colour.</p><p data-lang="id" lang="id">Bagian pertama menentukan rapatnya lingkaran, bagian kedua membuatnya bergerak, dan bagian ketiga membuat tiap batu jatuh pada waktunya sendiri. Bagi dengan jumlah sumber dan hasilnya selalu berada di antara minus satu dan satu, siap menjadi warna.</p>
+<h2><span data-lang="en">Calculating less</span><span data-lang="id" lang="id">Menghitung lebih sedikit</span></h2>
+<p data-lang="en">A stage 1,000 by 600 pixels has 600,000 points. With seven sources that is 4.2 million distances and sine waves for every frame. The browser can do it, but the fan will tell everyone in the room.</p><p data-lang="id" lang="id">Panggung berukuran 1.000 x 600 piksel punya 600.000 titik. Dengan tujuh sumber, itu berarti 4,2 juta jarak dan gelombang sinus untuk setiap frame. Browser sanggup, tetapi kipas laptopnya akan memberi tahu semua orang di ruangan.</p>
+<p data-lang="en">Waves are soft, so they do not need every pixel. The Lab calculates a picture a quarter as wide and a quarter as tall, then lets the browser stretch it. That is one sixteenth of the work, and the stretching adds a slight blur that looks like water.</p><p data-lang="id" lang="id">Gelombang itu lembut, jadi tidak butuh setiap piksel. Lab menghitung gambar dengan lebar seperempat dan tinggi seperempat, lalu membiarkan browser meregangkannya. Itu hanya seperenam belas dari pekerjaan semula, dan peregangannya memberi sedikit blur yang mirip air.</p>
+<p data-lang="en">Only the source markers and thin rings are drawn at full size. The eye reads those sharp details and assumes the rest is sharp too.</p><p data-lang="id" lang="id">Hanya penanda sumber dan lingkaran tipis yang digambar pada ukuran penuh. Mata membaca detail tajam itu dan menganggap sisanya juga tajam.</p>
+<h2><span data-lang="en">Try this next</span><span data-lang="id" lang="id">Coba selanjutnya</span></h2>
+<p data-lang="en">Place two stones close together and watch straight beams appear between the rings. Then move further out and add a third. The beams break into cells. No line of the program describes a beam or a cell.</p><p data-lang="id" lang="id">Letakkan dua batu berdekatan dan perhatikan garis lurus muncul di antara lingkaran. Lalu tambahkan batu ketiga agak jauh. Garisnya pecah menjadi sel. Tidak ada satu baris pun di program yang menggambarkan garis atau sel itu.</p>
+  <p class="note-related"><a href="../lab.html#waves"><span data-lang="en">Open Wave Interference in the Lab</span><span data-lang="id" lang="id">Buka Interferensi Gelombang di Lab</span></a></p>
+  </div>
+</article>
+<aside class="note-next" aria-label="Next note"><div class="wrap"><a href="planner-without-a-server.html"><span><span data-lang="en">Next note</span><span data-lang="id" lang="id">Catatan berikutnya</span></span><strong><span data-lang="en">A trip planner with no server behind it</span><span data-lang="id" lang="id">Planner perjalanan tanpa server di belakangnya</span></strong></a></div></aside>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="foot-brand"><img src="../assets/images/softspace-logo-168.webp" alt="" width="38" height="38" loading="lazy" decoding="async">&copy; <span id="year">2026</span> SoftSpace</span>
+    <p class="foot-note">Independent digital studio by Muhamad Fadil</p>
+    <span class="foot-links">
+      <a href="https://github.com/s0ftspace-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.instagram.com/softspace.dev/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a data-channel="whatsapp" hidden>WhatsApp</a>
+      <a data-channel="email" hidden>Email</a>
+      <a href="https://github.com/SoftFaR/Portofolio-Website" target="_blank" rel="noopener noreferrer">Source</a>
+    </span>
+  </div>
+</footer>
+<script src="../site-config.js"></script>
+<script src="../i18n.js"></script>
+<script src="../cursor.js"></script>
+<script src="../script.js"></script>
+<script src="../note-waves.js"></script>
+</body>
+</html>

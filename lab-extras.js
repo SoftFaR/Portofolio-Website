@@ -1,5 +1,5 @@
 /* SoftSpace Lab — expressive, pointer-led Canvas studies.
-   Extra scenes are instantiated lazily and animate only while their tab is active. */
+   lab.js creates each scene the first time its tab opens; it animates only while active. */
 (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const isID = () => document.documentElement.lang === 'id';
@@ -7,7 +7,8 @@
   const random = (min, max) => min + Math.random() * (max - min);
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const mod = (value, divisor) => ((value % divisor) + divisor) % divisor;
-  const hex = (h, s, l) => {
+  const hex = (h, s, lightness) => {
+    const l = lightness / 100;
     const a = s * Math.min(l, 1 - l) / 100;
     const f = (n) => {
       const k = (n + h / 30) % 12;
@@ -16,6 +17,9 @@
     };
     return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
   };
+
+  // Every scene keeps its own ground colour, so the twelve experiments do not read as one.
+  const PAPER = { gravity: '#160D08', waves: '#04201D', typemotion: '#2F5CBA', visualizer: '#170613' };
 
   const create = (key, onState) => {
     const canvas = document.querySelector(`#canvas-${key}`);
@@ -33,6 +37,9 @@
     let dpr = 1;
     let active = false;
     let running = !reduceMotion.matches;
+    let userStarted = false;
+    // With reduced motion a scene starts paused. Pressing Resume is an explicit request to play it.
+    const motionBlocked = () => reduceMotion.matches && !userStarted;
     let transitionPaused = document.documentElement.classList.contains('ss-transition-entering');
     let raf = 0;
     let lastFrame = 0;
@@ -43,8 +50,9 @@
     let wells = [];
     let sources = [];
     let audioContext = null;
-    let oscillator = null;
-    let gain = null;
+    let live = null; // { stop(), tune(x, y) } for the connected source
+    let audioSource = 'synth';
+    let pickedFile = null;
     let analyser = null;
     let audioData = null;
     let timeData = null;
@@ -52,6 +60,7 @@
     let trails = true;
     let genMode = 'flow';
     let phraseIndex = 0;
+    let customPhrase = '';
     let colorHue = 214;
     let colorSat = 72;
     let selectedSwatch = 2;
@@ -64,6 +73,12 @@
 
     const phrases = ['SOFTSPACE', 'MAKE IT MOVE', 'STAY CURIOUS', 'FORM / FEEL / FLOW'];
     const idPhrases = ['SOFTSPACE', 'GERAKKAN', 'TETAP PENASARAN', 'BENTUK / RASA / ALIRAN'];
+    const typeInput = key === 'typemotion' ? document.querySelector('#typemotion-text') : null;
+    const nextPhrase = () => {
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+      customPhrase = '';
+      if (typeInput) typeInput.value = '';
+    };
     const say = (value) => { if (onState) onState(value); };
     const updateReadout = (value) => { if (readout) readout.textContent = value; };
     const updateButtons = () => {
@@ -73,17 +88,8 @@
       }
     };
     const background = () => {
-      ctx.fillStyle = '#070E1B';
+      ctx.fillStyle = PAPER[key] || '#070E1B';
       ctx.fillRect(0, 0, width, height);
-    };
-    const label = (text, x = 22, y = height - 22, color = 'rgba(176,194,222,.58)') => {
-      ctx.save();
-      ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.letterSpacing = '1px';
-      ctx.fillStyle = color;
-      ctx.fillText(text, x, y);
-      ctx.restore();
     };
     const rounded = (x, y, w, h, r) => {
       ctx.beginPath();
@@ -96,7 +102,7 @@
       particles = Array.from({ length: count }, (_, i) => ({
         x: random(0, width), y: random(0, height),
         px: 0, py: 0, vx: random(-.65, .65), vy: random(-.4, .7),
-        r: random(1.1, 2.8), hue: 184 + (i % 5) * 8, mass: random(.65, 1.45)
+        r: random(1.1, 2.8), hue: 14 + (i % 5) * 9, mass: random(.65, 1.45)
       }));
       particles.forEach((p) => { p.px = p.x; p.py = p.y; });
       wells = [{ x: width * .5, y: height * .53, mass: 1.15, pulse: 0 }];
@@ -105,9 +111,9 @@
 
     const resetSources = () => {
       sources = [
-        { x: width * .28, y: height * .48, phase: 0, hue: 198 },
-        { x: width * .69, y: height * .43, phase: 1.8, hue: 218 },
-        { x: width * .52, y: height * .72, phase: 3.6, hue: 184 }
+        { x: width * .28, y: height * .48, phase: 0, hue: 44 },
+        { x: width * .69, y: height * .43, phase: 1.8, hue: 52 },
+        { x: width * .52, y: height * .72, phase: 3.6, hue: 60 }
       ];
       updateReadout(isID() ? `${sources.length} sumber gelombang` : `${sources.length} wave sources`);
     };
@@ -115,9 +121,12 @@
     const fit = () => {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      // Returning to a tab keeps the composition; only a real size change rebuilds it.
+      if (width === rect.width && height === rect.height && dpr === nextDpr) { draw(performance.now()); return; }
       width = rect.width;
       height = rect.height;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      dpr = nextDpr;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -140,13 +149,13 @@
     const drawGravity = (time) => {
       if (!trails) background();
       else {
-        ctx.fillStyle = 'rgba(7,14,27,.19)';
+        ctx.fillStyle = 'rgba(22,13,8,.19)';
         ctx.fillRect(0, 0, width, height);
       }
 
       // Subtle coordinate grid.
       ctx.save();
-      ctx.strokeStyle = 'rgba(123,151,193,.055)';
+      ctx.strokeStyle = 'rgba(255,190,120,.05)';
       ctx.lineWidth = 1;
       for (let x = 0; x < width; x += 44) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
       for (let y = 0; y < height; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
@@ -200,21 +209,20 @@
         const pulse = 1 + Math.sin(time * .0022 + well.pulse) * .08;
         const radius = 18 * pulse;
         const glow = ctx.createRadialGradient(well.x, well.y, 0, well.x, well.y, 72);
-        glow.addColorStop(0, 'rgba(64,216,230,.2)');
-        glow.addColorStop(1, 'rgba(64,216,230,0)');
+        glow.addColorStop(0, 'rgba(255,176,72,.2)');
+        glow.addColorStop(1, 'rgba(255,176,72,0)');
         ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(well.x, well.y, 72, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(64,216,230,.48)'; ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(255,176,72,.48)'; ctx.lineWidth = 1;
         for (let ring = 0; ring < 3; ring++) {
           ctx.beginPath(); ctx.arc(well.x, well.y, radius + ring * 13, 0, Math.PI * 2); ctx.stroke();
         }
-        ctx.fillStyle = '#A8F4F3'; ctx.beginPath(); ctx.arc(well.x, well.y, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFE7B8'; ctx.beginPath(); ctx.arc(well.x, well.y, 2.6, 0, Math.PI * 2); ctx.fill();
       });
       if (pointer.inside) {
         ctx.beginPath(); ctx.arc(px, py, 30 + Math.sin(time * .004) * 4, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(91,140,255,.62)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,214,150,.7)'; ctx.lineWidth = 1; ctx.stroke();
       }
       updateReadout(isID() ? `${particles.length} objek · ${String(wells.length).padStart(2, '0')} pusat gravitasi` : `${particles.length} bodies · ${String(wells.length).padStart(2, '0')} wells`);
-      label(localText('FIELD / GRAVITY · CLICK TO ADD A WELL', 'MEDAN / GRAVITASI · KLIK UNTUK MENAMBAH PUSAT'));
     };
 
     // 05 — Generative art: animated flow ribbons with selectable composition modes.
@@ -274,7 +282,6 @@
       core.addColorStop(1, 'rgba(64,216,230,0)');
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, 105, 0, Math.PI * 2); ctx.fill();
       const modeLabel = isID() ? ({ flow: 'ALIRAN', orbit: 'ORBIT', bloom: 'MEKAR' }[genMode]) : genMode.toUpperCase();
-      label(`${localText('KOMPOSISI', 'KOMPOSISI')} / ${modeLabel} · SEED ${Math.round(seed).toString(16).toUpperCase()}`);
       updateReadout(isID() ? `${modeLabel} · ${count} jalur` : `${genMode} · ${count} paths`);
     };
 
@@ -284,12 +291,12 @@
       const t = time * .0022 + phase;
       if (!sources.length) {
         background();
-        ctx.strokeStyle = 'rgba(91,140,255,.13)'; ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(140,240,200,.1)'; ctx.lineWidth = 1;
         for (let x = 0; x < width; x += 34) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
         for (let y = 0; y < height; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
-        ctx.fillStyle = 'rgba(195,215,242,.72)'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(222,255,240,.9)'; ctx.textAlign = 'center';
         ctx.font = '500 15px "Space Grotesk", sans-serif'; ctx.fillText(localText('No active wave sources', 'Tidak ada sumber gelombang aktif'), width * .5, height * .48);
-        ctx.fillStyle = 'rgba(143,163,196,.65)'; ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(190,235,216,.85)'; ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillText(localText('CLICK ANYWHERE TO ADD A SOURCE', 'KLIK DI MANA SAJA UNTUK MENAMBAH SUMBER'), width * .5, height * .48 + 24);
         ctx.textAlign = 'left'; updateReadout(localText('No sources · click to add', 'Belum ada sumber · klik untuk menambahkan')); return;
       }
@@ -308,9 +315,9 @@
           const v = (field + 1) * .5;
           const ridge = Math.pow(Math.max(0, Math.cos(field * Math.PI * 2.2)), 5);
           const i = (y * lowWidth + x) * 4;
-          data[i] = Math.round(7 + v * 20 + ridge * 28);
-          data[i + 1] = Math.round(14 + v * 56 + ridge * 126);
-          data[i + 2] = Math.round(28 + v * 112 + ridge * 190);
+          data[i] = Math.round(4 + v * 10 + ridge * 196);
+          data[i + 1] = Math.round(32 + v * 74 + ridge * 142);
+          data[i + 2] = Math.round(29 + v * 60 + ridge * 96);
           data[i + 3] = 255;
         }
       }
@@ -320,8 +327,8 @@
       // Isolines and source rings make the wave mechanics legible.
       sources.forEach((source, index) => {
         ctx.save();
-        ctx.strokeStyle = `hsla(${source.hue},88%,72%,.30)`;
-        ctx.fillStyle = `hsla(${source.hue},88%,75%,.95)`;
+        ctx.strokeStyle = `hsla(${source.hue},90%,88%,.4)`;
+        ctx.fillStyle = `hsla(${source.hue},95%,92%,1)`;
         ctx.lineWidth = 1;
         for (let ring = 0; ring < 4; ring++) {
           const radius = mod(time * .035 + ring * 54 + source.phase * 20, Math.max(width, height) * .72);
@@ -337,7 +344,6 @@
         ctx.strokeStyle = 'rgba(226,245,255,.42)'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(pointer.x * width, pointer.y * height, 18 + Math.sin(t * 2) * 3, 0, Math.PI * 2); ctx.stroke();
       }
-      label(localText('INTERFERENCE FIELD / CLICK TO ADD A SOURCE', 'MEDAN INTERFERENSI / KLIK UNTUK MENAMBAH SUMBER'));
       updateReadout(isID() ? `${sources.length} sumber aktif` : `${sources.length} active source${sources.length === 1 ? '' : 's'}`);
     };
 
@@ -345,16 +351,16 @@
     const drawTerrain = (time) => {
       const t = time * .00013;
       const sky = ctx.createLinearGradient(0, 0, 0, height);
-      sky.addColorStop(0, '#091326'); sky.addColorStop(.52, '#142B43'); sky.addColorStop(1, '#17243A');
+      sky.addColorStop(0, '#2A1B45'); sky.addColorStop(.42, '#A8446B'); sky.addColorStop(1, '#F2A65A');
       ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
       const sunX = width * (.72 - (pointer.inside ? (pointer.x - .5) * .035 : 0));
       const sunY = height * .29;
       const sunR = Math.min(width, height) * .105;
       const sunGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 3.5);
-      sunGlow.addColorStop(0, 'rgba(115,190,224,.2)'); sunGlow.addColorStop(1, 'rgba(115,190,224,0)');
+      sunGlow.addColorStop(0, 'rgba(255,214,150,.38)'); sunGlow.addColorStop(1, 'rgba(255,214,150,0)');
       ctx.fillStyle = sunGlow; ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 3.5, 0, Math.PI * 2); ctx.fill();
       const sun = ctx.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
-      sun.addColorStop(0, '#F0D9B5'); sun.addColorStop(1, '#A7BDD3');
+      sun.addColorStop(0, '#FFF1C9'); sun.addColorStop(1, '#FF9E6B');
       ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
       // Atmospheric cloud traces.
       for (let c = 0; c < 7; c++) {
@@ -362,13 +368,13 @@
         const y = height * (.14 + (c % 3) * .09);
         ctx.beginPath(); ctx.moveTo(x, y);
         ctx.bezierCurveTo(x + 35, y - 8, x + 78, y + 7, x + 132, y - 2);
-        ctx.strokeStyle = `rgba(176,207,228,${.06 + (c % 3) * .018})`; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.strokeStyle = `rgba(255,226,200,${.16 + (c % 3) * .05})`; ctx.lineWidth = 1.1; ctx.stroke();
       }
       const layers = [
-        { color: '#162B43', base: .56, amp: 36, freq: 1.6, speed: .7, parallax: .02 },
-        { color: '#1C3B55', base: .65, amp: 46, freq: 2.5, speed: .95, parallax: .045 },
-        { color: '#28536A', base: .77, amp: 58, freq: 3.5, speed: 1.18, parallax: .075 },
-        { color: '#3A6878', base: .91, amp: 42, freq: 5.2, speed: 1.45, parallax: .12 }
+        { color: '#8A3F6B', base: .56, amp: 36, freq: 1.6, speed: .7, parallax: .02 },
+        { color: '#66305F', base: .65, amp: 46, freq: 2.5, speed: .95, parallax: .045 },
+        { color: '#442450', base: .77, amp: 58, freq: 3.5, speed: 1.18, parallax: .075 },
+        { color: '#271A3C', base: .91, amp: 42, freq: 5.2, speed: 1.45, parallax: .12 }
       ];
       layers.forEach((layer, index) => {
         const shift = pointer.inside ? (pointer.x - .5) * width * layer.parallax : 0;
@@ -383,10 +389,10 @@
         }
         ctx.lineTo(width, height); ctx.closePath();
         const fill = ctx.createLinearGradient(0, height * layer.base - layer.amp, 0, height);
-        fill.addColorStop(0, layer.color); fill.addColorStop(1, '#091523');
+        fill.addColorStop(0, layer.color); fill.addColorStop(1, '#150F26');
         ctx.fillStyle = fill; ctx.fill();
         if (index === 3) {
-          ctx.strokeStyle = 'rgba(160,220,222,.26)'; ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(255,190,140,.34)'; ctx.lineWidth = 1;
           ctx.beginPath();
           for (let x = 0; x <= width + 8; x += 4) {
             const n = (x + shift) / width;
@@ -403,10 +409,9 @@
       for (let i = 0; i < 28; i++) {
         const x = mod(i * 83 + seed, width);
         const y = height * (.79 + (i % 7) * .027) + Math.sin(t * 2 + i) * 2;
-        ctx.fillStyle = `rgba(180,229,220,${.12 + (i % 4) * .07})`;
+        ctx.fillStyle = `rgba(255,220,160,${.12 + (i % 4) * .07})`;
         ctx.fillRect(x, y, i % 6 === 0 ? 2 : 1, i % 6 === 0 ? 2 : 1);
       }
-      label(localText('SYNTHETIC LANDSCAPE / MOVE TO SHIFT THE RIDGES', 'BENTANG SINTETIS / GERAKKAN UNTUK MENGGESER PEGUNUNGAN'));
       updateReadout(localText('4 depth layers · live', '4 lapisan kedalaman · aktif'));
     };
 
@@ -414,20 +419,31 @@
     const drawType = (time) => {
       background();
       const gridGap = 42;
-      ctx.strokeStyle = 'rgba(125,155,202,.055)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1;
       for (let x = 0; x < width; x += gridGap) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
       for (let y = 0; y < height; y += gridGap) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
-      const phrase = isID() ? idPhrases[phraseIndex] : phrases[phraseIndex];
+      const phrase = customPhrase || (isID() ? idPhrases[phraseIndex] : phrases[phraseIndex]);
       const fontSize = Math.min(width / Math.max(phrase.length * .58, 5), height * .27, 112);
-      ctx.font = `700 ${fontSize}px "Space Grotesk", Arial, sans-serif`;
       ctx.textBaseline = 'middle';
       const chars = [...phrase];
-      const widths = chars.map((char) => ctx.measureText(char).width + fontSize * .015);
-      const total = widths.reduce((sum, n) => sum + n, 0);
-      let x = (width - total) * .5;
       const centerY = height * .49;
       const px = pointer.x * width;
       const py = pointer.y * height;
+      const face = (weight) => { ctx.font = `${Math.round(weight)} ${fontSize}px "Space Grotesk", Arial, sans-serif`; };
+
+      // Letters near the pointer grow heavier, so the word also re-spaces itself.
+      face(460);
+      const rest = chars.map((char) => ctx.measureText(char).width);
+      const restTotal = rest.reduce((sum, n) => sum + n, 0);
+      let probe = (width - restTotal) * .5;
+      const weights = chars.map((char, index) => {
+        const at = probe + rest[index] * .5;
+        probe += rest[index];
+        const near = pointer.inside ? Math.max(0, 1 - Math.hypot(at - px, centerY - py) / 260) : 0;
+        return pointer.inside ? 300 + near * 400 : 460 + Math.sin(time * .0012 + index * .6) * 160;
+      });
+      const widths = chars.map((char, index) => { face(weights[index]); return ctx.measureText(char).width + fontSize * .015; });
+      let x = (width - widths.reduce((sum, n) => sum + n, 0)) * .5;
       chars.forEach((char, index) => {
         const glyphW = widths[index];
         const baseX = x + glyphW * .5;
@@ -437,29 +453,21 @@
         const influence = pointer.inside ? Math.max(0, 1 - distance / 240) : 0;
         const force = influence * influence * 48;
         const wave = Math.sin(time * .0015 + index * .58) * 4.5;
-        const gx = baseX + (dx / distance) * force;
-        const gy = centerY + wave + (dy / distance) * force * .42;
         ctx.save();
-        ctx.translate(gx, gy);
+        ctx.translate(baseX + (dx / distance) * force * .4, centerY + wave + (dy / distance) * force * .42);
         ctx.rotate(Math.sin(time * .001 + index * .3) * .014 + (dx / distance) * influence * .035);
         ctx.textAlign = 'center';
-        ctx.shadowColor = `hsla(${190 + index * 5},90%,66%,${.22 + influence * .35})`;
-        ctx.shadowBlur = 18 + influence * 16;
-        ctx.fillStyle = `hsl(${190 + index * 5},75%,${70 + influence * 12}%)`;
+        face(weights[index]);
+        ctx.fillStyle = influence > .02 ? `rgb(255,${Math.round(240 - influence * 22)},${Math.round(230 - influence * 120)})` : '#F7F3EA';
         ctx.fillText(char, 0, 0);
         ctx.restore();
         x += glyphW;
       });
-      ctx.textAlign = 'center';
-      ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillStyle = 'rgba(163,183,215,.6)';
-      ctx.fillText(`${localText('KINETIC TYPE', 'TIPOGRAFI GERAK')} / 0${phraseIndex + 1}`, width * .5, height * .72);
       if (pointer.inside) {
         ctx.beginPath(); ctx.arc(px, py, 24 + Math.sin(time * .004) * 3, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(64,216,230,.35)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,224,138,.8)'; ctx.lineWidth = 1; ctx.stroke();
       }
-      label(localText('MOVE TO DISPLACE · CLICK TO CHANGE THE WORD', 'GERAKKAN UNTUK MENGGESER · KLIK UNTUK MENGGANTI KATA'));
-      updateReadout(`${localText('phrase', 'frasa')} 0${phraseIndex + 1} / ${phrases.length}`);
+      updateReadout(customPhrase ? localText('Your words', 'Kata kamu') : `${localText('phrase', 'frasa')} 0${phraseIndex + 1} / 0${phrases.length}`);
     };
 
     // 09 — Color laboratory: live harmony board with a cursor-selected hue and copyable swatches.
@@ -515,7 +523,6 @@
       ctx.fillStyle = 'rgba(159,180,212,.7)';
       ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'right'; ctx.fillText(`${localText('SATURATION', 'SATURASI')} ${colorSat}%`, width - margin, height * .16); ctx.textAlign = 'left';
-      label(localText('MOVE TO TUNE · CLICK A SWATCH TO SELECT / COPY', 'GERAKKAN UNTUK MENGATUR · KLIK SWATCH UNTUK MEMILIH / MENYALIN'));
       updateReadout(colors[selectedSwatch].hex);
     };
 
@@ -528,10 +535,10 @@
       const bars = 96;
       const t = time * .001;
       const values = [];
-      if (analyser && audioData) analyser.getByteFrequencyData(audioData);
+      if (live && analyser && audioData) analyser.getByteFrequencyData(audioData);
       for (let i = 0; i < bars; i++) {
         let value;
-        if (analyser && audioData) value = audioData[Math.floor(i / bars * audioData.length)] / 255;
+        if (live && analyser && audioData) value = audioData[Math.floor(i / bars * audioData.length)] / 255;
         else value = .08 + Math.abs(Math.sin(t * 1.7 + i * .21) * Math.cos(i * .12 - t * .6)) * .38;
         values.push(value);
       }
@@ -548,55 +555,54 @@
           const y1 = Math.sin(angle) * inner;
           const x2 = Math.cos(angle) * outer;
           const y2 = Math.sin(angle) * outer;
-          const hue = 184 + i / bars * 62;
+          const hue = 318 + (1 - Math.abs(i / bars * 2 - 1)) * 78;
           ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
           ctx.strokeStyle = `hsla(${hue},90%,${62 + value * 18}%,${.42 + value * .52})`;
           ctx.lineWidth = 1.5 + value * 1.4; ctx.stroke();
         });
         ctx.beginPath(); ctx.arc(0, 0, baseR, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(91,140,255,.46)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,120,170,.6)'; ctx.lineWidth = 1; ctx.stroke();
         ctx.beginPath(); ctx.arc(0, 0, baseR - 8, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(64,216,230,.2)'; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,184,108,.3)'; ctx.stroke();
       }
       ctx.restore();
       if (visualMode === 'waveform') {
         const sampleCount = Math.max(160, Math.floor(width * .7));
-        if (analyser && timeData) analyser.getByteTimeDomainData(timeData);
+        if (live && analyser && timeData) analyser.getByteTimeDomainData(timeData);
         const waveGradient = ctx.createLinearGradient(0, cy - 90, width, cy + 90);
-        waveGradient.addColorStop(0, 'rgba(91,140,255,.95)');
-        waveGradient.addColorStop(.52, 'rgba(64,216,230,.98)');
-        waveGradient.addColorStop(1, 'rgba(91,140,255,.65)');
+        waveGradient.addColorStop(0, 'rgba(255,92,158,.95)');
+        waveGradient.addColorStop(.52, 'rgba(255,196,110,.98)');
+        waveGradient.addColorStop(1, 'rgba(255,92,158,.7)');
         ctx.beginPath();
         for (let i = 0; i < sampleCount; i++) {
           const x = i / (sampleCount - 1) * width;
           let sample;
-          if (analyser && timeData) sample = (timeData[Math.floor(i / sampleCount * timeData.length)] - 128) / 128;
+          if (live && analyser && timeData) sample = (timeData[Math.floor(i / sampleCount * timeData.length)] - 128) / 128;
           else sample = Math.sin(i * .065 + t * 2.2) * .46 + Math.sin(i * .021 - t * 1.3) * .22;
           const y = cy + sample * Math.min(height * .42, 156);
           if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.strokeStyle = waveGradient; ctx.lineWidth = 2.2;
-        ctx.shadowColor = 'rgba(64,216,230,.62)'; ctx.shadowBlur = 18; ctx.stroke(); ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(143,163,196,.16)'; ctx.lineWidth = 1;
+        ctx.shadowColor = 'rgba(255,140,120,.6)'; ctx.shadowBlur = 18; ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255,200,220,.16)'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(width, cy); ctx.stroke();
         for (let x = 0; x < width; x += 48) { ctx.beginPath(); ctx.moveTo(x, cy - 4); ctx.lineTo(x, cy + 4); ctx.stroke(); }
       } else {
         const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, baseR * 1.25);
-        core.addColorStop(0, 'rgba(64,216,230,.12)'); core.addColorStop(1, 'rgba(64,216,230,0)');
+        core.addColorStop(0, 'rgba(255,120,150,.16)'); core.addColorStop(1, 'rgba(255,120,150,0)');
         ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.25, 0, Math.PI * 2); ctx.fill();
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#EAF1FC'; ctx.font = '600 15px "Space Grotesk", sans-serif';
-        ctx.fillText(analyser ? localText('SIGNAL LIVE', 'SINYAL AKTIF') : localText('SIGNAL / IDLE', 'SINYAL / SIAGA'), cx, cy + 5);
-        ctx.fillStyle = 'rgba(157,180,212,.68)'; ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#FFF1F4'; ctx.font = '600 15px "Space Grotesk", sans-serif';
+        ctx.fillText(live ? localText('SIGNAL LIVE', 'SINYAL AKTIF') : localText('SIGNAL / IDLE', 'SINYAL / SIAGA'), cx, cy + 5);
+        ctx.fillStyle = 'rgba(255,205,220,.8)'; ctx.font = '9px "JetBrains Mono", monospace';
         ctx.fillText(localText('RADIAL MODE', 'MODE RADIAL'), cx, cy + 22);
         ctx.textAlign = 'left';
       }
-      label(analyser ? localText('WEB AUDIO / FREQUENCY DATA', 'WEB AUDIO / DATA FREKUENSI') : localText('SYNTHETIC SIGNAL / AUDIO NOT CONNECTED', 'SINYAL SINTETIS / AUDIO BELUM TERHUBUNG'));
       if (pointer.inside) {
         ctx.beginPath(); ctx.arc(pointer.x * width, pointer.y * height, 22, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(64,216,230,.3)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,196,110,.6)'; ctx.lineWidth = 1; ctx.stroke();
       }
-      updateReadout(analyser ? localText('Audio live', 'Audio aktif') : localText('Synthetic signal', 'Sinyal sintetis'));
+      updateReadout(live ? localText('Audio live', 'Audio aktif') : localText('Synthetic signal', 'Sinyal sintetis'));
     };
 
     const draw = (time) => {
@@ -612,15 +618,16 @@
 
     const loop = (time) => {
       raf = 0;
-      if (!active || !running || transitionPaused || reduceMotion.matches || document.hidden) return;
+      if (!active || !running || transitionPaused || motionBlocked() || document.hidden) return;
       if (time - lastFrame < 1000 / 30) { raf = requestAnimationFrame(loop); return; }
       lastFrame = time;
       draw(time);
       raf = requestAnimationFrame(loop);
     };
     const start = () => {
+      userStarted = true;
       running = true; updateButtons();
-      if (active && !transitionPaused && !reduceMotion.matches && !raf) raf = requestAnimationFrame(loop);
+      if (active && !transitionPaused && !motionBlocked() && !raf) raf = requestAnimationFrame(loop);
       else if (!transitionPaused) draw(performance.now());
       say('Running');
     };
@@ -647,7 +654,7 @@
         if (trailButton) trailButton.textContent = 'Trails: On';
       }
       if (key === 'waves') resetSources();
-      if (key === 'typemotion') phraseIndex = 0;
+      if (key === 'typemotion') { phraseIndex = 0; customPhrase = ''; if (typeInput) typeInput.value = ''; }
       if (key === 'colorlab') {
         colorHue = 214;
         colorSat = 72;
@@ -686,38 +693,112 @@
       } catch (_) { updateReadout(color); say('Select a swatch to read its value'); }
     };
 
-    const stopAudio = () => {
-      if (oscillator) { try { oscillator.stop(); } catch (_) {} oscillator.disconnect(); oscillator = null; }
-      if (gain) { gain.disconnect(); gain = null; }
-      analyser = null; audioData = null; timeData = null;
-      if (audioButton) audioButton.innerHTML = '<i class="fa-solid fa-volume-high" aria-hidden="true"></i>Start audio';
-      if (audioNote) audioNote.textContent = 'Audio is off. Start audio to connect a generated tone to the visualizer.';
+    const AUDIO_NOTES = {
+      synth: 'A small generative synth is playing. Move across the stage for tone, up and down for pace.',
+      mic: 'Listening to your microphone. The sound is only drawn here. It is not recorded, played back or sent anywhere.',
+      file: 'Your file is playing from this device. It is not uploaded.'
+    };
+    const setAudioButton = () => {
+      if (!audioButton) return;
+      audioButton.querySelector('i').className = `fa-solid ${live ? 'fa-stop' : 'fa-play'}`;
+      audioButton.querySelector('span').textContent = live ? 'Stop audio' : 'Start audio';
+    };
+    const stopAudio = (note = 'Audio is off. The drawing uses a synthetic signal until you start a source.') => {
+      if (live) live.stop();
+      live = null; analyser = null; audioData = null; timeData = null;
+      setAudioButton();
+      if (audioNote) audioNote.textContent = note;
       updateReadout('Synthetic signal');
     };
+
+    // Each source returns its own cleanup, so switching never leaves sound or a microphone running.
+    const startSynth = () => {
+      const master = audioContext.createGain();
+      const filter = audioContext.createBiquadFilter();
+      const echo = audioContext.createDelay(1);
+      const feedback = audioContext.createGain();
+      master.gain.value = .22;
+      filter.type = 'lowpass'; filter.frequency.value = 1400; filter.Q.value = 3;
+      echo.delayTime.value = .31; feedback.gain.value = .34;
+      filter.connect(master); filter.connect(echo); echo.connect(feedback); feedback.connect(echo); echo.connect(master);
+      master.connect(analyser); analyser.connect(audioContext.destination);
+      const scale = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22];
+      let degree = 4;
+      let pace = 300;
+      let timer = 0;
+      const note = () => {
+        degree = clamp(degree + Math.round(random(-2.4, 2.4)), 0, scale.length - 1);
+        const now = audioContext.currentTime;
+        const osc = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        osc.type = Math.random() > .3 ? 'triangle' : 'sawtooth';
+        osc.frequency.value = 146.83 * Math.pow(2, scale[degree] / 12) * (Math.random() > .82 ? .5 : 1);
+        envelope.gain.setValueAtTime(.0001, now);
+        envelope.gain.exponentialRampToValueAtTime(.5, now + .012);
+        envelope.gain.exponentialRampToValueAtTime(.0001, now + .9);
+        osc.connect(envelope); envelope.connect(filter);
+        osc.start(now); osc.stop(now + 1);
+        timer = setTimeout(note, pace);
+      };
+      note();
+      return {
+        tune(x, y) {
+          filter.frequency.setTargetAtTime(260 + x * x * 5200, audioContext.currentTime, .08);
+          pace = 130 + y * 420;
+        },
+        stop() { clearTimeout(timer); [master, filter, echo, feedback].forEach((node) => node.disconnect()); }
+      };
+    };
+    const startMicrophone = async () => {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
+      const input = audioContext.createMediaStreamSource(stream);
+      input.connect(analyser); // never connected to the speakers, so it cannot feed back
+      return { tune() {}, stop() { input.disconnect(); stream.getTracks().forEach((track) => track.stop()); } };
+    };
+    const startFile = async () => {
+      const url = URL.createObjectURL(pickedFile);
+      const player = new Audio(url);
+      player.loop = true;
+      const input = audioContext.createMediaElementSource(player);
+      const cleanup = () => { player.pause(); input.disconnect(); URL.revokeObjectURL(url); };
+      input.connect(analyser); analyser.connect(audioContext.destination);
+      try { await player.play(); } catch (error) { cleanup(); throw error; }
+      return { tune() {}, stop: cleanup };
+    };
+    const fileInput = key === 'visualizer' ? document.querySelector('#visualizer-file') : null;
+    let audioRequest = 0;
     const startAudio = async () => {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) { if (audioNote) audioNote.textContent = 'Web Audio is not supported in this browser. The visual signal remains available.'; return; }
+      if (!AudioContext) { if (audioNote) audioNote.textContent = 'Web Audio is not supported in this browser. The drawing still runs.'; return; }
+      if (audioSource === 'file' && !pickedFile) { fileInput.click(); return; }
+      stopAudio();
+      const request = ++audioRequest;
       try {
         if (!audioContext) audioContext = new AudioContext();
         await audioContext.resume();
-        oscillator = audioContext.createOscillator();
-        gain = audioContext.createGain(); analyser = audioContext.createAnalyser();
+        analyser = audioContext.createAnalyser();
         analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = .78;
         audioData = new Uint8Array(analyser.frequencyBinCount);
         timeData = new Uint8Array(analyser.fftSize);
-        oscillator.type = 'sine'; oscillator.frequency.value = 110;
-        gain.gain.value = .014;
-        oscillator.connect(gain); gain.connect(analyser); analyser.connect(audioContext.destination);
-        oscillator.start();
-        if (audioButton) audioButton.innerHTML = '<i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>Stop audio';
-        if (audioNote) audioNote.textContent = 'A quiet generated tone is connected. Move the pointer horizontally to tune it.';
+        const next = audioSource === 'mic' ? await startMicrophone() : audioSource === 'file' ? await startFile() : startSynth();
+        // The tab, source or page may have changed while permission was pending.
+        if (request !== audioRequest || !active) { next.stop(); return; }
+        live = next;
+        setAudioButton();
+        if (audioNote) audioNote.textContent = AUDIO_NOTES[audioSource];
         say('Audio live');
-      } catch (_) { stopAudio(); if (audioNote) audioNote.textContent = 'Audio could not start. Check browser audio permissions.'; }
+      } catch (_) {
+        if (request !== audioRequest) return;
+        stopAudio(audioSource === 'mic'
+          ? 'The microphone is blocked or missing. Allow it in your browser settings, or choose another source.'
+          : audioSource === 'file' ? 'This browser cannot play that file. Try an MP3, WAV or OGG.' : 'Audio could not start. Check browser audio permissions.');
+      }
     };
 
     if (toggle) toggle.addEventListener('click', () => running ? pause() : start());
     if (reset) reset.addEventListener('click', resetScene);
-    if (audioButton) audioButton.addEventListener('click', () => oscillator ? stopAudio() : startAudio());
+    if (audioButton) audioButton.addEventListener('click', () => { if (live) { audioRequest++; stopAudio(); say(running ? 'Running' : 'Paused'); } else startAudio(); });
 
     // Purpose-built controls for each study.
     if (key === 'gravity') {
@@ -750,7 +831,8 @@
     }
     if (key === 'typemotion') {
       const next = document.querySelector('#typemotion-next');
-      if (next) next.addEventListener('click', () => { phraseIndex = (phraseIndex + 1) % phrases.length; draw(performance.now()); say('New phrase'); });
+      if (next) next.addEventListener('click', () => { nextPhrase(); draw(performance.now()); say('New phrase'); });
+      if (typeInput) typeInput.addEventListener('input', () => { customPhrase = typeInput.value.trim(); draw(performance.now()); });
     }
     if (key === 'colorlab') {
       const randomButton = document.querySelector('#colorlab-random');
@@ -759,6 +841,24 @@
       if (copyButton) copyButton.addEventListener('click', copyColor);
     }
     if (key === 'visualizer') {
+      const sourceButtons = document.querySelectorAll('[data-audio-source]');
+      const chooseSource = (source) => {
+        audioRequest++;
+        const wasLive = Boolean(live);
+        audioSource = source;
+        sourceButtons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.audioSource === source));
+          button.classList.toggle('is-active', button.dataset.audioSource === source);
+        });
+        stopAudio();
+        if (source === 'file') { fileInput.value = ''; fileInput.click(); }
+        else if (wasLive || source === 'mic') startAudio();
+      };
+      sourceButtons.forEach((button) => button.addEventListener('click', () => chooseSource(button.dataset.audioSource)));
+      if (fileInput) fileInput.addEventListener('change', () => {
+        pickedFile = fileInput.files[0] || null;
+        if (pickedFile) startAudio();
+      });
       const modeButton = document.querySelector('#visualizer-mode');
       if (modeButton) modeButton.addEventListener('click', () => {
         visualMode = visualMode === 'radial' ? 'waveform' : 'radial';
@@ -776,7 +876,7 @@
         inside: true,
         down: event.buttons > 0
       };
-      if (key === 'visualizer' && oscillator && audioContext) oscillator.frequency.setTargetAtTime(75 + pointer.x * 430, audioContext.currentTime, .08);
+      if (live) live.tune(pointer.x, pointer.y);
       if (!running) draw(performance.now());
     }, { passive: true });
     canvas.addEventListener('pointerleave', () => {
@@ -798,12 +898,12 @@
       } else if (key === 'generative') {
         seed = Math.random() * 10000;
       } else if (key === 'waves') {
-        sources.push({ x, y, phase: random(0, Math.PI * 2), hue: random(184, 236) });
+        sources.push({ x, y, phase: random(0, Math.PI * 2), hue: random(40, 64) });
         if (sources.length > 7) sources.shift();
       } else if (key === 'terrain') {
         seed = Math.random() * 10000;
       } else if (key === 'typemotion') {
-        phraseIndex = (phraseIndex + 1) % phrases.length;
+        nextPhrase();
       } else if (key === 'colorlab') {
         const margin = Math.max(22, width * .045);
         const gap = 12;
@@ -824,17 +924,17 @@
     else addEventListener('resize', fit, { passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
-      else if (!document.hidden && active && running && !transitionPaused && !reduceMotion.matches && !raf) raf = requestAnimationFrame(loop);
+      else if (!document.hidden && active && running && !transitionPaused && !motionBlocked() && !raf) raf = requestAnimationFrame(loop);
     });
     document.addEventListener('softspace:transition-start', () => {
       transitionPaused = true;
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
-      if (key === 'visualizer') stopAudio();
+      if (key === 'visualizer') { audioRequest++; stopAudio(); }
     });
     document.addEventListener('softspace:transition-end', () => {
       transitionPaused = false;
-      if (active && running && !reduceMotion.matches && !raf) raf = requestAnimationFrame(loop);
+      if (active && running && !motionBlocked() && !raf) raf = requestAnimationFrame(loop);
     });
 
 
@@ -846,18 +946,18 @@
     return {
       activate() {
         active = true; fit();
-        if (running && !transitionPaused && !reduceMotion.matches && !raf) raf = requestAnimationFrame(loop);
+        if (running && !transitionPaused && !motionBlocked() && !raf) raf = requestAnimationFrame(loop);
         else if (!transitionPaused) draw(performance.now());
-        say(oscillator ? 'Audio live' : (running ? 'Running' : 'Paused'));
+        say(live ? 'Audio live' : (running ? 'Running' : 'Paused'));
       },
       deactivate() {
         active = false;
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
-        if (key === 'visualizer') stopAudio();
+        if (key === 'visualizer') { audioRequest++; stopAudio(); }
       },
       resize: fit,
-      state: () => oscillator ? 'Audio live' : (running ? 'Running' : 'Paused')
+      state: () => live ? 'Audio live' : (running ? 'Running' : 'Paused')
     };
   };
 

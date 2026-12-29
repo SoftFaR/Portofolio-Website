@@ -69,6 +69,35 @@
     }, { passive: true });
   }
 
+  // Public contact channels appear only when site-config.js provides them.
+  const channels = window.SOFTSPACE_CONTACT || {};
+  const phone = String(channels.whatsapp || '').replace(/\D/g, '');
+  const channelLinks = { whatsapp: phone && `https://wa.me/${phone}`, email: channels.email && `mailto:${channels.email}` };
+  $$('[data-channel]').forEach((link) => {
+    const href = channelLinks[link.dataset.channel];
+    if (!href) return;
+    link.href = href;
+    link.hidden = false;
+    if (link.dataset.channel === 'whatsapp') { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+    const row = link.closest('[data-channel-row]');
+    if (row) row.hidden = false;
+  });
+
+  // Case study contents: mark the section being read.
+  const toc = $$('.cs-toc a');
+  if (toc.length && 'IntersectionObserver' in window) {
+    const reading = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        toc.forEach((link) => {
+          if (link.hash === '#' + entry.target.id) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    $$('.cs-section').forEach((section) => reading.observe(section));
+  }
+
   const setMenu = (open, returnFocus) => {
     if (!menuBtn || !menu) return;
     menu.classList.toggle('open', open);
@@ -104,22 +133,7 @@
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
 
-  const reveal = (targets, trigger, options = {}) => {
-    const elements = typeof targets === 'string' ? gsap.utils.toArray(targets) : targets;
-    if (!elements.length) return;
-    gsap.fromTo(elements,
-      { y: 22, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: options.duration || 0.7,
-        stagger: options.stagger || 0,
-        ease: 'power3.out',
-        scrollTrigger: { trigger, start: options.start || 'top 86%', once: true }
-      }
-    );
-  };
-
+  // Only section titles and project images arrive on scroll; reading text is there from the start.
   gsap.utils.toArray('[data-reveal]').forEach((element) => {
     gsap.fromTo(element, { y: 22, opacity: 0 }, {
       y: 0,
@@ -129,13 +143,9 @@
       scrollTrigger: { trigger: element, start: 'top 88%', once: true }
     });
   });
-  reveal('.cat', '#skills', { stagger: 0.07, start: 'top 78%' });
-  reveal('.approach-steps li', '.approach-block', { stagger: 0.08, start: 'top 82%' });
-  reveal('.proj', '#projects', { stagger: 0.07, start: 'top 80%' });
 
   $$('.j-year').forEach((yearGroup) => {
     const line = yearGroup.querySelector('.j-line');
-    const yearNumber = yearGroup.querySelector('.j-year-num');
     const entries = yearGroup.querySelectorAll('.j-entry');
     const dots = yearGroup.querySelectorAll('.j-dot');
 
@@ -144,24 +154,6 @@
         scaleY: 1,
         ease: 'none',
         scrollTrigger: { trigger: yearGroup, start: 'top 82%', end: 'bottom 58%', scrub: 0.5 }
-      });
-    }
-    if (yearNumber) {
-      gsap.to(yearNumber, {
-        opacity: 1,
-        duration: 0.55,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: yearGroup, start: 'top 84%', once: true }
-      });
-    }
-    if (entries.length) {
-      gsap.fromTo(entries, { y: 16, opacity: 0 }, {
-        y: 0,
-        opacity: 1,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: yearGroup, start: 'top 80%', once: true }
       });
     }
     if (dots.length) {

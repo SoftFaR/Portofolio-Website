@@ -22,8 +22,8 @@
     glowA: 'rgba(53, 102, 204, 0.12)', glowB: 'rgba(56, 182, 214, 0.09)',
     blue: '91, 140, 255', cyan: '64, 216, 230', lineAlpha: .09, dotAlpha: .30
   } : {
-    glowA: 'rgba(53, 102, 204, 0.12)', glowB: 'rgba(56, 182, 214, 0.095)',
-    blue: '53, 102, 204', cyan: '36, 157, 190', lineAlpha: .092, dotAlpha: .48
+    glowA: 'rgba(222, 200, 164, 0.20)', glowB: 'rgba(56, 182, 214, 0.05)',
+    blue: '53, 102, 204', cyan: '36, 157, 190', lineAlpha: .08, dotAlpha: .42
   };
 
   const drawGlow = (x, y, radius, color) => {
@@ -57,7 +57,7 @@
   const drawRipples = (now) => {
     for (let i = state.ripples.length - 1; i >= 0; i--) {
       const ripple = state.ripples[i];
-      const age = now - ripple.start;
+      const age = Math.max(0, now - ripple.start);
       if (age > 1300) { state.ripples.splice(i, 1); continue; }
       const progress = age / 1300;
       const radius = progress * ripple.max;
@@ -116,7 +116,7 @@
       const px = state.pointerX * width;
       const py = state.pointerY * height;
       const glow = ctx.createRadialGradient(px, py, 0, px, py, darkTheme ? 190 : 250);
-      glow.addColorStop(0, darkTheme ? 'rgba(64,216,230,.035)' : 'rgba(53,102,204,.085)');
+      glow.addColorStop(0, darkTheme ? 'rgba(64,216,230,.035)' : 'rgba(53,102,204,.05)');
       glow.addColorStop(.42, darkTheme ? 'rgba(91,140,255,.018)' : 'rgba(56,182,214,.032)');
       glow.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);

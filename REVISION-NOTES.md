@@ -193,3 +193,29 @@
 - Added the Hero Signal canvas and all Lab experiment canvases to the cursor's interactive target map; canvas hover now uses a slightly larger dashed ring.
 - Made ring follow timing refresh-rate independent and cancel the animation frame when the cursor hides.
 - Kept native text/select cursors on form controls, and preserved reduced-motion, visibility-change, blur, and page-transition behaviour.
+
+
+## Portfolio Evolution 2.0 (December 2026)
+
+### Audit findings that shaped the work
+- Projects had previews but no case studies, so a visitor could not see role, reasoning or limits.
+- All Home links to the Lab opened the first experiment (`#panel-x` against `#x`). The footer Source link and the share image returned 404.
+- With reduced motion, Resume did nothing in seven Lab experiments. Color Laboratory copied invalid HEX values. Type in Motion never changed weight.
+- Contact offered one channel, and the form had no path for a failed submission.
+
+### What changed
+- Home: static work wall, archive, service ledger with deliverables and workflow, founder introduction, verified timeline, Field Notes and FAQ. Neutrals are warmer; ink, blue, logo and the dark Lab are kept.
+- Case studies in `work/`, Field Notes in `notes/`, plus `404.html`, `sitemap.xml` and `robots.txt`.
+- Lab: twelve experiments. Cursor Studies and Type Drop are new; the visualizer accepts a synth, microphone or local file; Type in Motion uses a variable font and custom words. Every experiment has an explanation, a first task, technology and keyboard control. Canvas scenes can be saved as PNG.
+- Contact: project types, budget, timeline, copy brief, and a success panel that appears only after Formspree returns `ok: true`.
+
+### Working on the site
+- Edit `tools/content/work.mjs` or `tools/content/notes.mjs`, then run `node tools/build-pages.mjs`. Do not edit files in `work/` or `notes/` by hand.
+- WhatsApp and email buttons stay hidden until `whatsapp` and `email` are filled in `site-config.js`.
+- `.vercelignore` keeps `tools/` and this file out of the deployment.
+
+### Verification
+- Chrome through Playwright: 14 pages in two languages at 390, 768 and 1440px without horizontal overflow, console errors or broken images.
+- 263 internal links and 22 external links resolved. Form checked for empty fields, 422, 500, offline, and 200 responses without confirmation. One labelled live submission was accepted by Formspree.
+- Home first load: 582 KB to 389 KB. Lab: 396 KB to 318 KB (local files, uncompressed, 1440px).
+- Not tested: Safari, Firefox and physical phones.
